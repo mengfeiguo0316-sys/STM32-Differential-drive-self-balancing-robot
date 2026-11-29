@@ -1,6 +1,7 @@
 #ifndef __VOFA_H
 #define __VOFA_H
 
+#include "encoder.h"
 #include "MPU6050.h"
 #include <stdint.h>
 
@@ -18,18 +19,21 @@
 
 // 重命名MPU6050_DebugData_t为VOFA_Data_t，避免重复定义
 typedef MPU6050_Data_t VOFA_Data_t;
+typedef encoder_t VOFA_Data_t2;
 
 /* ==================== 函数声明 ==================== */
 void VOFA_Plus_Init(void);
 void VOFA_Plus_SendData(VOFA_Data_t *data);
+void VOFA_Plus_SendData2(VOFA_Data_t2 *data);
 void VOFA_Plus_SendMPU6050Data(void);
+void VOFA_Plus_SendEncoderData(void);
 #else
 /* ==================== 空实现（当VOFA+功能关闭时防止编译报错） ==================== */
 #define VOFA_Plus_Init()                                  ((void)0)
 #define VOFA_Plus_PackData(vofa_data, send_buf, buf_len)  ((uint16_t)0)
 #define VOFA_Plus_SendData(data)                          ((void)0)
 #define VOFA_Plus_SendMPU6050Data()                       ((void)0)
-
+void VOFA_Plus_SendEncoderData(void)                      ((void)0)
 #endif /* VOFA_PLUS_ENABLE */ 
 
 #endif /* __VOFA_H */

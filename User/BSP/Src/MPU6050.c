@@ -74,12 +74,11 @@ uint8_t MPU6050_Init(void)
     HAL_Delay(50);
 
     MPU6050_Calibrate();      // 校准零偏
-    Filter_Init();    // 【新增2】初始化低通与互补滤波器（之前漏掉了！）
 
     if (SI2C_Write(MPU6050_ADDR, INT_PIN_CFG, 0x10))  // 高电平脉冲，读操作清中断
         return 0;
 
-    // 【新增3】在开启中断前，先读一次 0x3B 清除芯片内部残留的旧中断标志，确保 INT 引脚处于低电平！
+    // 在开启中断前，先读一次 0x3B 清除芯片内部残留的旧中断标志，确保 INT 引脚处于低电平！
     SI2C_ReadBytes(MPU6050_ADDR, 0x3B, dummy_buf, 14);
 
     if (SI2C_Write(MPU6050_ADDR, INT_ENABLE, 0x01))   // 正式开启 200Hz 中断
@@ -97,7 +96,7 @@ static void MPU6050_Calibrate(void)
     int32_t sum_gx = 0;
     int32_t sum_gy = 0;
     int32_t sum_gz = 0;
-    const uint16_t samples = 400; // 采集 400 次求平均
+    const uint16_t samples = 300; // 采集 400 次求平均
 
     int16_t temp_accel[3];
     int16_t temp_gyro[3];

@@ -14,6 +14,8 @@ LPF_Filter_t Filter_AccelZ;
 CompFilter_t pitch;
 CompFilter_t row;
 
+LPF_Filter_t LPF_Encoder_L;
+LPF_Filter_t LPF_Encoder_R;
 
 /**
  * @brief  一阶互补滤波融合器初始化函数
@@ -89,6 +91,9 @@ float LPF_Update(LPF_Filter_t *f, float raw_input)
  */
 void Filter_Init(void)
 {
+    LPF_Init_Freq(&LPF_Encoder_L, 10.0f, 0.005f);
+    LPF_Init_Freq(&LPF_Encoder_R, 10.0f, 0.005f);
+
     LPF_Init_Freq(&Filter_AccelX, 8.0f, 0.005f);
     LPF_Init_Freq(&Filter_AccelY, 8.0f, 0.005f);
     LPF_Init_Freq(&Filter_AccelZ, 8.0f, 0.005f);

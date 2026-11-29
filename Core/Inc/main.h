@@ -75,6 +75,14 @@ void Error_Handler(void);
 #define SCL_GPIO_Port GPIOB
 #define SDA_Pin GPIO_PIN_15
 #define SDA_GPIO_Port GPIOB
+#define R_Encoder1_Pin GPIO_PIN_6
+#define R_Encoder1_GPIO_Port GPIOC
+#define R_Encoder2_Pin GPIO_PIN_7
+#define R_Encoder2_GPIO_Port GPIOC
+#define L_Encoder1_Pin GPIO_PIN_6
+#define L_Encoder1_GPIO_Port GPIOB
+#define L_Encoder2_Pin GPIO_PIN_7
+#define L_Encoder2_GPIO_Port GPIOB
 #define INT_Pin GPIO_PIN_9
 #define INT_GPIO_Port GPIOB
 #define INT_EXTI_IRQn EXTI9_5_IRQn
