@@ -81,7 +81,9 @@ float LPF_Update(LPF_Filter_t *f, float raw_input)
         f->is_first = 0;
         return f->output;
     }
+
     f->output += f->alpha * (raw_input - f->output);
+    
     return f->output;
 }
 

@@ -168,4 +168,14 @@ void VOFA_Plus_SendEncoderData(void)
     VOFA_Data_t2 vofa_data = Encoder_GetDebugData();
     VOFA_Plus_SendData2(&vofa_data);
 }
+
+/**
+ * @brief  从 MPU6050 获取调试数据并通过 VOFA+ 发送
+ * @note   此函数在 MPU6050.c 中调用，用于发送姿态数据（俯仰、横滚、偏航）
+ */
+void VOFA_Plus_SendEncoderData2(void)
+{
+    VOFA_Data_t2 vofa_data = Encoder_GetDebugData2();
+    VOFA_Plus_SendData2(&vofa_data);
+}
 #endif

@@ -21,4 +21,5 @@ extern encoder_t Encoder_R;
 void Encoder_Init(void);
 void Encoder_Get_speed();
 encoder_t Encoder_GetDebugData(void);
+encoder_t Encoder_GetDebugData2(void);
 #endif

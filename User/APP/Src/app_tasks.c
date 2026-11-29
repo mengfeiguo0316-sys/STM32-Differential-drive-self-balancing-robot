@@ -37,7 +37,6 @@ void app_Tasks_Init(void)
 	MPU6050_Init();
     AT8236_Init();
     Encoder_Init();
-
     VOFA_Plus_Init();
 }
 
@@ -52,6 +51,7 @@ void app_task_VOFA_Plus2(void)
 {
 	PERIODIC(MPU6050_Debug, 500);
     VOFA_Plus_SendEncoderData();
+    VOFA_Plus_SendEncoderData2();
 }
 
 void app_task_LED1_TOGGLE(void)
@@ -62,11 +62,13 @@ void app_task_LED1_TOGGLE(void)
 
 void app_task_Motor_Control(void)
 {
+    //电机右轮给负，俩轮极性一样。
 	PERIODIC(Motor,1000);
-    static int left=100;
-    static int right=-150;
+    static int left=1000;
+    static int right=-1500;
     Motor_Set(left, right);
 }
+
 
 /************************************************硬实时任务 中断实时处理************************************************/
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) 
