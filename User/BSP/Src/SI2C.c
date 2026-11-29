@@ -16,17 +16,16 @@
 #include "SI2C.h"
 #include"Delay.h"
 
-/* 软件 I2C 实现核心机制：SCL 低电平期间切换 SDA，SCL 高电平期间保持并采样 SDA */
 // SDA 引脚配置为推挽输出（无外接上拉时保证驱动能力），需要让从机接管总线时切换为上拉输入
 #define SDA_OUT()      do { GPIOB->CRH = (GPIOB->CRH & 0x0FFFFFFFu) | (0x3u << 28); } while (0)  /* PB15 推挽输出 50MHz */
 #define SDA_IN()       do { GPIOB->CRH = (GPIOB->CRH & 0x0FFFFFFFu) | (0x8u << 28); } while (0)  /* PB15 上拉输入，ODR=1 时上拉 */
 
-#define SDA_RELEASE()  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15, GPIO_PIN_SET)
-#define SDA_L()        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15, GPIO_PIN_RESET)
-#define SDA_READ()     HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_15)
+#define SDA_RELEASE()  do { GPIOB->BSRR = GPIO_PIN_15; } while (0)
+#define SDA_L()        do { GPIOB->BSRR = (uint32_t)GPIO_PIN_15 << 16; } while (0)
+#define SDA_READ()     ((GPIOB->IDR & GPIO_PIN_15) != 0)
 
-#define SCL_RELEASE()  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET)
-#define SCL_L()        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET)
+#define SCL_RELEASE()  do { GPIOB->BSRR = GPIO_PIN_14; } while (0)
+#define SCL_L()        do { GPIOB->BSRR = (uint32_t)GPIO_PIN_14 << 16; } while (0)//BSRR 是原子写。避免了 CRH 读改写的竞争风险
 
 /**
  * @brief  产生 I2C 起始信号 / 重复起始信号

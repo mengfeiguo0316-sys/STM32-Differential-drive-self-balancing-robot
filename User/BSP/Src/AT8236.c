@@ -31,7 +31,7 @@ void AT8236_Init(void)
     HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3); // 右 IN1
     HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_4); // 右 IN2
 
-    Motor_Brake();//进入刹车待命状态 
+    Motor_Brake();//进入刹车待命状态，1ms的IN1 和 IN2 同时为低电平会导致芯片进入休眠模式。响应慢！！！
 }
 
 /**
@@ -57,7 +57,7 @@ void Motor_Set(int left, int right)
         __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, PWM_FULL);
         __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_2, PWM_FULL - left);
     } else {
-        __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, PWM_FULL + left); // left为负，等价于 PWM_FULL - |left|
+        __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, PWM_FULL + left); 
         __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_2, PWM_FULL);
     }
 

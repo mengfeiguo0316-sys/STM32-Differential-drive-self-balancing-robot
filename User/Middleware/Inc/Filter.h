@@ -38,6 +38,8 @@ extern LPF_Filter_t Filter_AccelX;
 extern LPF_Filter_t Filter_AccelY;
 extern LPF_Filter_t Filter_AccelZ;
 
+extern LPF_Filter_t LPF_Encoder_L;
+extern LPF_Filter_t LPF_Encoder_R;
 
 void Filter_Init(void);
 float LPF_Update(LPF_Filter_t *f, float raw_input);

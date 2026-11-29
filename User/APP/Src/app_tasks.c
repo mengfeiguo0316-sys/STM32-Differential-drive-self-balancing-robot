@@ -23,26 +23,35 @@
 #include "key.h"
 #include "led.h"
 #include "AT8236.h"
+#include "Encoder.h"
 #include "stm32f1xx_hal.h"
 
 //函数声明
-static void MPU6050_GetAngle(void);
+inline static void MPU6050_GetAngle(void);
 
 /************************************************ 应用任务初始化 ************************************************/
 void app_Tasks_Init(void)
 {
 	Delay_Init();
+    Filter_Init();
 	MPU6050_Init();
     AT8236_Init();
+    Encoder_Init();
 
     VOFA_Plus_Init();
 }
 
 /************************************************软实时任务 主循环轮询************************************************/
-void app_task_VOFA_Plus(void)
+void app_task_VOFA_Plus1(void)
 {
 	PERIODIC(MPU6050_Debug, 20);
 	VOFA_Plus_SendMPU6050Data();
+}
+
+void app_task_VOFA_Plus2(void)
+{
+	PERIODIC(MPU6050_Debug, 500);
+    VOFA_Plus_SendEncoderData();
 }
 
 void app_task_LED1_TOGGLE(void)
@@ -60,21 +69,21 @@ void app_task_Motor_Control(void)
 }
 
 /************************************************硬实时任务 中断实时处理************************************************/
-
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) 
 {
     if (GPIO_Pin == GPIO_PIN_9)
     {
-        MPU6050_GetAngle(); // 严格每 5ms 更新一次姿态角与角速度
+        MPU6050_GetAngle(); // 更新姿态角与角速度
+        Encoder_Get_speed(); //获取俩轮角速度与线速度
     }
 }
 
 
-
+/************************************************ 应用层底层依赖函数 ************************************************/
 /**
  * @brief  更新 MPU6050 融合后的三轴姿态角（单位：°）和角速度（单位：°/s）
  */
-static void MPU6050_GetAngle(void)
+inline static void MPU6050_GetAngle(void)
 {
     MPU6050_GetPhysical();
 
