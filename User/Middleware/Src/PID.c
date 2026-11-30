@@ -23,7 +23,7 @@ void Balance_PID_Init(void)
 
     // 初始调试参数全部清零，逐环填入
     Car_PID.Upright_Kp        = 180.0f;
-    Car_PID.Upright_Kd        = 0.f;
+    Car_PID.Upright_Kd        = 0.8f;
 
     Car_PID.Velocity_Kp       = 0.0f;
     Car_PID.Velocity_Ki       = 0.0f;
@@ -44,7 +44,12 @@ void Balance_PID_Init(void)
  */
 void Upright_Control_5ms(float pitch, float pitch_g)
 {
-
+    //倾倒硬保护:角度偏离平衡点超过 45° 说明已倒地，立刻断电保护电机
+    if (pitch - Car_PID.Mech_Zero> 45.0f || pitch - Car_PID.Mech_Zero< -45.0f)
+    {
+        Motor_Set(0, 0);
+        return;
+    }
 
     //计算角度偏差
     float bias = pitch - Car_PID.Mech_Zero;
