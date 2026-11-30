@@ -73,14 +73,21 @@ void Encoder_Get_speed()
     Encoder_R.velocity_filter =LPF_Update(&LPF_Encoder_R, Encoder_R.velocity);
  }
 
-
+//右边
 encoder_t Encoder_GetDebugData(void)
 {
     static encoder_t debug_data;
     debug_data.velocity_filter=Encoder_R.velocity_filter;
-    debug_data.out_rpm=Encoder_R.out_rpm;
+    //debug_data.out_rpm=Encoder_R.out_rpm;
     
     return debug_data;
 }
 
-
+//左边
+encoder_t Encoder_GetDebugData2(void)
+{
+    static encoder_t debug_data;
+    debug_data.velocity_filter=Encoder_L.velocity_filter;
+    //debug_data.out_rpm=Encoder_L.out_rpm;
+    return debug_data;
+}

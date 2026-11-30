@@ -27,13 +27,15 @@ void VOFA_Plus_SendData(VOFA_Data_t *data);
 void VOFA_Plus_SendData2(VOFA_Data_t2 *data);
 void VOFA_Plus_SendMPU6050Data(void);
 void VOFA_Plus_SendEncoderData(void);
+void VOFA_Plus_SendEncoderData2(void);
 #else
 /* ==================== 空实现（当VOFA+功能关闭时防止编译报错） ==================== */
 #define VOFA_Plus_Init()                                  ((void)0)
 #define VOFA_Plus_PackData(vofa_data, send_buf, buf_len)  ((uint16_t)0)
 #define VOFA_Plus_SendData(data)                          ((void)0)
 #define VOFA_Plus_SendMPU6050Data()                       ((void)0)
-void VOFA_Plus_SendEncoderData(void)                      ((void)0)
+#define VOFA_Plus_SendEncoderData(void)                      ((void)0)
+#define VOFA_Plus_SendEncoderData2(void)                      ((void)0)
 #endif /* VOFA_PLUS_ENABLE */ 
 
 #endif /* __VOFA_H */
