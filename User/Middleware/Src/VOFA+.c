@@ -40,10 +40,9 @@ uint16_t VOFA_Plus_PackData(VOFA_Data_t *vofa_data, uint8_t *send_buf, uint16_t 
     }
 
     // FireWater 模式：按指定格式输出文本，例如 "x:100.0,y:95.5,z:20.0\r\n"
-    uint16_t len = snprintf((char *)send_buf, buf_len, "%.1f,%.1f,%.1f\r\n",
+    uint16_t len = snprintf((char *)send_buf, buf_len, "%.1f,%.1f\r\n",
                             vofa_data->pitch,
-                            vofa_data->row,
-                            vofa_data->yaw);
+                            vofa_data->pitch_g);
     return len; // 返回实际写入长度
 
 #elif VOFA_PROTOCOL == 2 // RawData 模式
@@ -86,9 +85,8 @@ uint16_t VOFA_Plus_PackData2(VOFA_Data_t2 *vofa_data, uint8_t *send_buf, uint16_
     }
 
     // FireWater 模式：按指定格式输出文本，例如 "x:100.0,y:95.5,z:20.0\r\n"
-    uint16_t len = snprintf((char *)send_buf, buf_len, "%.1f,%.1f\r\n",
-                            vofa_data->velocity_filter,
-                            vofa_data->out_rpm);
+    uint16_t len = snprintf((char *)send_buf, buf_len, "%.1f\r\n",
+                            vofa_data->velocity_filter);
     return len; // 返回实际写入长度
 
 #elif VOFA_PROTOCOL == 2 // RawData 模式
@@ -160,8 +158,7 @@ void VOFA_Plus_SendMPU6050Data(void)
 }
 
 /**
- * @brief  从 MPU6050 获取调试数据并通过 VOFA+ 发送
- * @note   此函数在 MPU6050.c 中调用，用于发送姿态数据（俯仰、横滚、偏航）
+ * @brief  从 编码器获取右轮速度调试数据并通过 VOFA+ 发送
  */
 void VOFA_Plus_SendEncoderData(void)
 {
@@ -170,8 +167,7 @@ void VOFA_Plus_SendEncoderData(void)
 }
 
 /**
- * @brief  从 MPU6050 获取调试数据并通过 VOFA+ 发送
- * @note   此函数在 MPU6050.c 中调用，用于发送姿态数据（俯仰、横滚、偏航）
+ * @brief  从 编码器获取左轮速度调试数据并通过 VOFA+ 发送
  */
 void VOFA_Plus_SendEncoderData2(void)
 {

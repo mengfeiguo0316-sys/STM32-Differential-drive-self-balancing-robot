@@ -24,6 +24,7 @@
 #include "led.h"
 #include "AT8236.h"
 #include "Encoder.h"
+#include "PID.h"
 #include "stm32f1xx_hal.h"
 
 //函数声明
@@ -37,13 +38,14 @@ void app_Tasks_Init(void)
 	MPU6050_Init();
     AT8236_Init();
     Encoder_Init();
+    Balance_PID_Init();
     VOFA_Plus_Init();
 }
 
 /************************************************软实时任务 主循环轮询************************************************/
-void app_task_VOFA_Plus1(void)
+void app_task_VOFA_Plus(void)
 {
-	PERIODIC(MPU6050_Debug, 20);
+	PERIODIC(MPU6050_Debug, 500);
 	VOFA_Plus_SendMPU6050Data();
 }
 
@@ -64,9 +66,9 @@ void app_task_Motor_Control(void)
 {
     //电机右轮给负，俩轮极性一样。
 	PERIODIC(Motor,1000);
-    static int left=1000;
-    static int right=-1500;
-    Motor_Set(left, right);
+    static int left=500;
+    static int right=500;
+    Motor_Set(left, -right);
 }
 
 
@@ -77,6 +79,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     {
         MPU6050_GetAngle(); // 更新姿态角与角速度
         Encoder_Get_speed(); //获取俩轮角速度与线速度
+        Upright_Control_5ms(mpu6050_data.pitch,mpu6050_data.pitch_g);
     }
 }
 
@@ -96,7 +99,7 @@ inline static void MPU6050_GetAngle(void)
 
     
     mpu6050_data.pitch = -CF_Update(&pitch, clean_ay, clean_az, mpu6050_data.gx);  // Y加速度 + X陀螺，输出取负
-    mpu6050_data.pitch_g = pitch.gyro_rate; // 俯仰角速度，供直立环 PID 的 D 项使用
+    mpu6050_data.pitch_g = -pitch.gyro_rate; // 俯仰角速度，供直立环 PID 的 D 项使用
 
     mpu6050_data.row   = -CF_Update(&row,   clean_ax, clean_az, mpu6050_data.gy);  // X加速度 + Y陀螺，输出取负
     mpu6050_data.row_g   = row.gyro_rate;  // 横滚角速度
