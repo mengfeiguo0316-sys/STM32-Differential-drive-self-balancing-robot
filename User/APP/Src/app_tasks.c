@@ -25,6 +25,8 @@
 #include "AT8236.h"
 #include "Encoder.h"
 #include "PID.h"
+#include "PID_Tuner.h"
+#include "uart_port.h"
 #include "stm32f1xx_hal.h"
 
 //函数声明
@@ -39,6 +41,8 @@ void app_Tasks_Init(void)
     AT8236_Init();
     Encoder_Init();
     Balance_PID_Init();
+    UART_Port_Init();//必须在 MX_USART1_UART_Init() 和 Balance_PID_Init() 之后调用，
+    PID_Tuner_Init(UART_Port_Write);
     VOFA_Plus_Init();
 }
 
@@ -71,8 +75,22 @@ void app_task_Motor_Control(void)
     Motor_Set(left, -right);
 }
 
+void app_task_PID_Tuner(void)
+{
+    uint8_t  chunk[32];
+    uint16_t len;
+
+    len = UART_Port_Read(chunk, (uint16_t)sizeof(chunk));
+    if (len > 0U)
+    {
+        PID_Tuner_Feed(chunk, len);
+    }
+}
 
 /************************************************硬实时任务 中断实时处理************************************************/
+/**
+ * @brief   MPU6050 数据解算完毕中断回调函数
+ */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) 
 {
     if (GPIO_Pin == GPIO_PIN_9)

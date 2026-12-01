@@ -10,5 +10,6 @@ void app_task_VOFA_Plus(void);
 void app_task_LED1_TOGGLE(void);
 void app_task_Motor_Control(void);
 void app_task_VOFA_Plus2(void);
+void app_task_PID_Tuner(void);
 #endif 
 
