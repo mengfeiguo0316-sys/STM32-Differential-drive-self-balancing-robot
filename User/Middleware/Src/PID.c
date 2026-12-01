@@ -22,8 +22,8 @@ void Balance_PID_Init(void)
     Car_PID.Mech_Zero         = 2.0f;   // 【机械中值】
 
     // 初始调试参数全部清零，逐环填入
-    Car_PID.Upright_Kp        = 180.0f;
-    Car_PID.Upright_Kd        = 0.8f;
+    Car_PID.Upright_Kp        = 200.0f;
+    Car_PID.Upright_Kd        = 2.0f;
 
     Car_PID.Velocity_Kp       = 0.0f;
     Car_PID.Velocity_Ki       = 0.0f;
