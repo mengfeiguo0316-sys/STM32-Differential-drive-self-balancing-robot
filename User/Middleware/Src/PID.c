@@ -19,11 +19,12 @@ Balance_PID_t Car_PID;
 
 void Balance_PID_Init(void)
 {
-    Car_PID.Mech_Zero         = 2.0f;   // 【机械中值】
+
+    Car_PID.Mech_Zero         = 1.38f;   // 【机械中值】
 
     // 初始调试参数全部清零，逐环填入
-    Car_PID.Upright_Kp        = 200.0f;
-    Car_PID.Upright_Kd        = 2.0f;
+    Car_PID.Upright_Kp        = 300.0f;
+    Car_PID.Upright_Kd        = 15.0f;
 
     Car_PID.Velocity_Kp       = 0.0f;
     Car_PID.Velocity_Ki       = 0.0f;
@@ -32,7 +33,7 @@ void Balance_PID_Init(void)
     Car_PID.Turn_Kp           = 0.0f;
     Car_PID.Turn_Kd           = 0.0f;
 
-    Car_PID.Motor_Deadzone    = 155;     
+    Car_PID.Motor_Deadzone    = 0.0;     
     Car_PID.PWM_Max           = 3599;
 }
 
@@ -58,12 +59,16 @@ void Upright_Control_5ms(float pitch, float pitch_g)
     int pwm = (int)(Car_PID.Upright_Kp * bias + Car_PID.Upright_Kd * pitch_g);
 
     //死区补偿
-    if (pwm > 0)      pwm +=Car_PID.Motor_Deadzone;
-    else if (pwm < 0) pwm -=Car_PID.Motor_Deadzone;
+    //if (pwm > 0)      pwm +=Car_PID.Motor_Deadzone;
+    //else if (pwm < 0) pwm -=Car_PID.Motor_Deadzone;
+    
+    //死区缓冲写法避免过零硬跳变导致电机高频震动 
+    if (pwm> 15)       pwm += Car_PID.Motor_Deadzone;
+    else if (pwm< -15) pwm -= Car_PID.Motor_Deadzone;
 
     //PWM 限幅
-    if (pwm >  3599) pwm =  3599;
-    if (pwm < -3599) pwm = -3599;
+    if (pwm >  Car_PID.PWM_Max) pwm =  Car_PID.PWM_Max;
+    if (pwm < -Car_PID.PWM_Max) pwm = -Car_PID.PWM_Max;
 
     //输出
     Motor_Set(pwm, -pwm);
