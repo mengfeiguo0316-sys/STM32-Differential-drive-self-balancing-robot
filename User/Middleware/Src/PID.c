@@ -25,8 +25,8 @@ void Balance_PID_Init(void)
     Car_PID.Upright_Kp        = 300.0f;
     Car_PID.Upright_Kd        = 15.0f;
 
-    Car_PID.Velocity_Kp       = 2.0f;
-    Car_PID.Velocity_Ki       = 2.0f;
+    Car_PID.Velocity_Kp       = 4.0f;
+    Car_PID.Velocity_Ki       = 1.2f;
     Car_PID.target_speed      = 0.0f;
     Car_PID.Velocity_Integral = 0.0f;
 
@@ -71,8 +71,9 @@ void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* 
 
     //积分累加 + 防饱和限幅（防止拎起小车时积分爆表）
     Car_PID.Velocity_Integral += err * 0.005f;// 5ms 积分累加
-    if (Car_PID.Velocity_Integral >  1000.0f) Car_PID.Velocity_Integral =  1000.0f;
-    if (Car_PID.Velocity_Integral < -1000.0f) Car_PID.Velocity_Integral = -1000.0f;
+
+    if (Car_PID.Velocity_Integral >  300.0f) Car_PID.Velocity_Integral =  500.0f;//速度为mm/s，这里表示最大积分50cm距离回到原位，超出就回不来。
+    if (Car_PID.Velocity_Integral < -300.0f) Car_PID.Velocity_Integral = -500.0f;
 
     float pwm2 = Car_PID.Velocity_Kp * err + Car_PID.Velocity_Ki * Car_PID.Velocity_Integral;
 

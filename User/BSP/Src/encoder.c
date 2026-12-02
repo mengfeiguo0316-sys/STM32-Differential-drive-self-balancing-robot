@@ -19,9 +19,11 @@
 #include <stdint.h>
 
 #define Control_Frequency  200.0f
+
 #define EncoderMultiples   4.0f
 #define Encoder_precision  500.0f
 #define Reduction_Ratio    30.0f
+
 #define Diameter_67        67.0f
 #define PI                 3.1415926f
 
