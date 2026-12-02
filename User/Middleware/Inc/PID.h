@@ -1,6 +1,10 @@
 #ifndef __PID_H
 #define __PID_H
 
+#include "AT8236.h" 
+#include "MPU6050.h"   
+#include "encoder.h"
+
 typedef struct {
     //机械中值与保护阈值
     float Mech_Zero;        
@@ -13,6 +17,7 @@ typedef struct {
     float Velocity_Kp;
     float Velocity_Ki;
     float Velocity_Integral;// 速度环积分累加器
+    float target_speed;
 
     //  转向环 PD 参数
     float Turn_Kp;
@@ -26,6 +31,6 @@ typedef struct {
 extern Balance_PID_t Car_PID;
 
 void Balance_PID_Init(void);
-void Upright_Control_5ms(float pitch, float pitch_g);
+void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* encoder_R);
 #endif
 

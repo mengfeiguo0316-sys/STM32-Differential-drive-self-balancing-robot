@@ -37,10 +37,10 @@ void app_Tasks_Init(void)
 {
 	Delay_Init();
     Filter_Init();
-	MPU6050_Init();
     AT8236_Init();
     Encoder_Init();
     Balance_PID_Init();
+    MPU6050_Init();
     UART_Port_Init();//必须在 MX_USART1_UART_Init() 和 Balance_PID_Init() 之后调用，
     PID_Tuner_Init(UART_Port_Write);
     VOFA_Plus_Init();
@@ -96,8 +96,8 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     if (GPIO_Pin == GPIO_PIN_9)
     {
         MPU6050_GetAngle(); // 更新姿态角与角速度
-        Encoder_Get_speed(); //获取俩轮角速度与线速度
-        Upright_Control_5ms(mpu6050_data.pitch,mpu6050_data.pitch_g);
+        Encoder_Get_speed(); //更新俩轮角速度与线速度
+        PID_Control(&mpu6050_data, &Encoder_L, &Encoder_R); // PID 控制
     }
 }
 
