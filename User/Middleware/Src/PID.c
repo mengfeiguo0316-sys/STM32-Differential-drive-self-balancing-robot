@@ -33,7 +33,6 @@ void Balance_PID_Init(void)
     Car_PID.Turn_Kp           = 0.0f;
     Car_PID.Turn_Kd           = 0.0f;
 
-    Car_PID.Motor_Deadzone    = 0.0;     
     Car_PID.PWM_Max           = 3599;
 }
 
@@ -58,14 +57,6 @@ void Upright_Control_5ms(float pitch, float pitch_g)
     //位置式 PD 核心计算:P 项负责扶正，D 项负责阻尼防震荡
     int pwm = (int)(Car_PID.Upright_Kp * bias + Car_PID.Upright_Kd * pitch_g);
 
-    //死区补偿
-    //if (pwm > 0)      pwm +=Car_PID.Motor_Deadzone;
-    //else if (pwm < 0) pwm -=Car_PID.Motor_Deadzone;
-    
-    //死区缓冲写法避免过零硬跳变导致电机高频震动 
-    if (pwm> 15)       pwm += Car_PID.Motor_Deadzone;
-    else if (pwm< -15) pwm -= Car_PID.Motor_Deadzone;
-
     //PWM 限幅
     if (pwm >  Car_PID.PWM_Max) pwm =  Car_PID.PWM_Max;
     if (pwm < -Car_PID.PWM_Max) pwm = -Car_PID.PWM_Max;
@@ -74,4 +65,5 @@ void Upright_Control_5ms(float pitch, float pitch_g)
     Motor_Set(pwm, -pwm);
 }
 
-
+//AT8236低速时速度线性本来就好所以不需要加入死区补偿，更何况KP值本来就很大低速时0.5度就能给到150的pwm值加上160的死区补偿就会导致小车速度在平衡点来回暴力阶跃冲击。
+//去除死区：相当于连续的线性斜坡代替了生硬的死区台阶
