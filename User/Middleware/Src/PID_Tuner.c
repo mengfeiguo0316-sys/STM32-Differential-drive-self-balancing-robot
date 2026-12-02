@@ -136,13 +136,6 @@ static uint8_t ApplyAssignment(const char *key, const char *text, uint8_t apply)
         if (InRange(value, -90.0f, 90.0f) == 0U) return 0U;
         if (apply != 0U) Car_PID.Mech_Zero = value;
     }
-    else if (strcmp(key, "dead") == 0)
-    {
-        if (InRange(value, 0.0f, 3599.0f) == 0U) return 0U;
-        int_value = (int)value;
-        if ((float)int_value != value) return 0U;
-        if (apply != 0U) Car_PID.Motor_Deadzone = int_value;
-    }
     else if (strcmp(key, "pwm_max") == 0)
     {
         if (InRange(value, 0.0f, 3599.0f) == 0U) return 0U;
@@ -224,7 +217,7 @@ static void ReplyGet(void)
 
     len = snprintf(buffer, sizeof(buffer),
                    "u_kp=%.3f,u_kd=%.3f,v_kp=%.3f,v_ki=%.3f,"
-                   "t_kp=%.3f,t_kd=%.3f,zero=%.3f,dead=%d,pwm_max=%d\r\n",
+                   "t_kp=%.3f,t_kd=%.3f,zero=%.3f,pwm_max=%d\r\n",
                    (double)Car_PID.Upright_Kp,
                    (double)Car_PID.Upright_Kd,
                    (double)Car_PID.Velocity_Kp,
@@ -232,7 +225,6 @@ static void ReplyGet(void)
                    (double)Car_PID.Turn_Kp,
                    (double)Car_PID.Turn_Kd,
                    (double)Car_PID.Mech_Zero,
-                   Car_PID.Motor_Deadzone,
                    Car_PID.PWM_Max);
 
     if (len > 0)
