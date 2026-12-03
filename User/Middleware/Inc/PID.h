@@ -22,6 +22,7 @@ typedef struct {
     //  转向环 PD 参数
     float Turn_Kp;
     float Turn_Kd;
+    float target_turn;
 
     //  硬件死区与限幅 
     int   Motor_Deadzone;   

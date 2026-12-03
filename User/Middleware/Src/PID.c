@@ -5,7 +5,7 @@
  * Phone     : 199 5063 9665
  *
  * Version   : V1.0.0
- * Updated   : 2026-11-30
+ * Updated   : 2026-12-3
  *
  * Description:PID 控制器实现模块，提供位置式控制计算
  *   
@@ -19,19 +19,20 @@ Balance_PID_t Car_PID;
 void Balance_PID_Init(void)
 {
 
-    Car_PID.Mech_Zero         = 1.38f;   // 【机械中值】
+    Car_PID.Mech_Zero         = 1.38f;   // 【机械中值】      
 
     // 调节好的初始参数
     Car_PID.Upright_Kp        = 300.0f;
     Car_PID.Upright_Kd        = 15.0f;
 
-    Car_PID.Velocity_Kp       = 4.0f;
-    Car_PID.Velocity_Ki       = 1.2f;
+    Car_PID.Velocity_Kp       = 6.0f;
+    Car_PID.Velocity_Ki       = 1.5f;
     Car_PID.target_speed      = 0.0f;
     Car_PID.Velocity_Integral = 0.0f;
 
     Car_PID.Turn_Kp           = 0.0f;
-    Car_PID.Turn_Kd           = 0.0f;
+    Car_PID.Turn_Kd           = 15.0f;
+    Car_PID.target_turn       = 0.0f;
 
     Car_PID.PWM_Max           = 3599;
 }
@@ -72,20 +73,35 @@ void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* 
     //积分累加 + 防饱和限幅（防止拎起小车时积分爆表）
     Car_PID.Velocity_Integral += err * 0.005f;// 5ms 积分累加
 
-    if (Car_PID.Velocity_Integral >  300.0f) Car_PID.Velocity_Integral =  500.0f;//速度为mm/s，这里表示最大积分50cm距离回到原位，超出就回不来。
-    if (Car_PID.Velocity_Integral < -300.0f) Car_PID.Velocity_Integral = -500.0f;
+    if (Car_PID.Velocity_Integral >  1000.0f) Car_PID.Velocity_Integral =  1000.0f;//速度为mm/s，这里表示最大积分1m距离回到原位，超出就回不来。
+    if (Car_PID.Velocity_Integral < -1000.0f) Car_PID.Velocity_Integral = -1000.0f;//推一下小车看是否能回到原点，一直来回摆动考虑减小ki与最大积分值，回的很慢差的很多加大ki与最大积分值。
 
-    float pwm2 = Car_PID.Velocity_Kp * err + Car_PID.Velocity_Ki * Car_PID.Velocity_Integral;
+    float pwm2 = Car_PID.Velocity_Kp * err + Car_PID.Velocity_Ki * Car_PID.Velocity_Integral;//推一下小车看是否能快速停下否则加大kp
 
+    /********** 转向环 PD 调节 **********/
+
+    float pwm_turn=Car_PID.Turn_Kp*Car_PID.target_turn - Car_PID.Turn_Kd*mpu6050_data->gz;
+
+    // 限制转向环最大权限，永远给直立环留足保命余量
+    if (pwm_turn >  800.0f) pwm_turn =  800.0f;
+    if (pwm_turn < -800.0f) pwm_turn = -800.0f;
+
+
+    
     /********** 并联相加 **********/
-    int pwm= (int)(pwm1 + pwm2);//只截断一次小数精度，最大限度保留原始精度。
+    int pwm_l= (int)(pwm1 + pwm2 + pwm_turn);//只截断一次小数精度，最大限度保留原始精度。
+    int pwm_r= (int)(pwm1 + pwm2 - pwm_turn);
 
     //PWM 限幅
-    if (pwm >  Car_PID.PWM_Max) pwm =  Car_PID.PWM_Max;
-    if (pwm < -Car_PID.PWM_Max) pwm = -Car_PID.PWM_Max;
+    if (pwm_l >  Car_PID.PWM_Max) pwm_l =  Car_PID.PWM_Max;
+    if (pwm_l < -Car_PID.PWM_Max) pwm_l = -Car_PID.PWM_Max;
+    if (pwm_r >  Car_PID.PWM_Max) pwm_r =  Car_PID.PWM_Max;
+    if (pwm_r < -Car_PID.PWM_Max) pwm_r = -Car_PID.PWM_Max;
 
-    Motor_Set(pwm, -pwm);
+    Motor_Set(pwm_l, -pwm_r);
 }
 
 //AT8236低速时速度线性本来就好所以不需要加入死区补偿，更何况KP值本来就很大低速时0.5度就能给到150的pwm值加上160的死区补偿就会导致小车速度在平衡点来回暴力阶跃冲击。
 //去除死区：相当于连续的线性斜坡代替了生硬的死区台阶
+
+
