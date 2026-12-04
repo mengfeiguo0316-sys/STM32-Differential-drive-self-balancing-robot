@@ -19,13 +19,13 @@ typedef struct
 	float pitch;
 	float row;//互补滤波融合欧拉角
 	
-	float yaw_a;
-	float pitch_a;
-	float row_a;//加速度解算欧拉角
+	//float yaw_a;
+	//float pitch_a;
+	//float row_a;//加速度解算欧拉角
 
-    float yaw_g;
+    //float yaw_g;
 	float pitch_g;
-	float row_g;//陀螺仪解算欧拉角
+	//float row_g;//陀螺仪解算欧拉角
 
 }MPU6050_Data_t;
 

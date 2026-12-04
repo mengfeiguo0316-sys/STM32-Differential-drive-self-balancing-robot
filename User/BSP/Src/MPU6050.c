@@ -178,10 +178,11 @@ void MPU6050_GetPhysical(void)
 MPU6050_Data_t  MPU6050_GetDebugData(void)
 {
     static MPU6050_Data_t debug_data;
-    debug_data.pitch = mpu6050_data.pitch;
-    debug_data.pitch_g = mpu6050_data.pitch_g;
+    //debug_data.pitch = mpu6050_data.pitch;
+    //debug_data.pitch_g = mpu6050_data.pitch_g;
 
-    //debug_data.row = mpu6050_data.row;
+    debug_data.yaw = mpu6050_data.yaw;
+    debug_data.gz = mpu6050_data.gz;
 
     return debug_data;
 }

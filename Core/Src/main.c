@@ -105,7 +105,7 @@ int main(void)
     /* USER CODE BEGIN 3 */
     app_task_LED1_TOGGLE();
     app_task_PID_Tuner();
-    //app_task_VOFA_Plus();
+    app_task_VOFA_Plus();
     //app_task_VOFA_Plus2();
     //app_task_Motor_Control();
   }
