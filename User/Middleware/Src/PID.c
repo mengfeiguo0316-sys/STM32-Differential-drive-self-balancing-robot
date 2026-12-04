@@ -15,7 +15,7 @@
 #include "PID.h" 
 #include <stdint.h>
 
-#define SERIAL_PID   0 //PID 模式控制器开关
+#define SERIAL_PID   1 //PID 模式控制器开关
 
 Balance_PID_t Car_PID;
 
@@ -31,23 +31,23 @@ void Balance_PID_Init(void)
 
     Car_PID.Velocity_Kp       = 6.0f;
     Car_PID.Velocity_Ki       = 2.0f;
+    Car_PID.Velocity_S_Kp = 0.015f;  // 相当于并联的 4.5 (0.015 * 300 = 4.5)
+    Car_PID.Velocity_S_Ki = 0.004f;  // 相当于并联的 1.2 (0.004 * 300 = 1.2)
     Car_PID.target_speed      = 0.0f;
     Car_PID.Velocity_Integral = 0.0f;
 
-    Car_PID.Turn_Kp           = 15.0f;
+    Car_PID.Turn_Kp           = 20.0f;
     Car_PID.Turn_Kd           = 12.0f;
-    //蓝牙模式
-    Car_PID.Bluetooth_Control = 0;
-    Car_PID.target_turn       = 0.0f;
-    //定点旋转模式
-    Car_PID.target_yaw        = 0.0f;
+    Car_PID.Bluetooth_Control = 0;//蓝牙模式
+    Car_PID.target_turn       = 0.0f;//转向油门
+    Car_PID.target_yaw        = 0.0f;//定点旋转模式
 
     Car_PID.PWM_Max           = 3599;
 }
 
-#if (SERIAL_PID)
+#if SERIAL_PID
 /**
-* @brief  转向环+速度环+直立环控制并联PID控制，所有速度，角度均经过滤波处理的干净数据。
+* @brief  （转向环+速度环+直立环）串级PID控制器
 * @param  mpu6050_data: MPU6050 数据结构体指针
 * @param  encoder_L: 左轮编码器数据结构体指针
 * @param  encoder_R: 右轮编码器数据结构体指针
@@ -62,29 +62,33 @@ void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* 
         return;
     }
 
-    /********** 直立环 PD 调节 **********/
-
-    //计算角度偏差
-    float bias = mpu6050_data->pitch - Car_PID.Mech_Zero;
-
-    //位置式 PD 核心计算:P 项负责扶正，D 项负责阻尼防震荡
-    float pwm1 = Car_PID.Upright_Kp * bias + Car_PID.Upright_Kd * mpu6050_data->pitch_g;
-
     /********** 速度环 PI 调节 **********/
 
-    //计算俩轮平均速度
+    //计算小车平均速度
     float current_speed = (encoder_L->velocity_filter + encoder_R->velocity_filter) * 0.5f;
 
-    //计算误差
-    float err = current_speed - Car_PID.target_speed;
+    //计算速度误差
+    float err = Car_PID.target_speed - current_speed;
 
     //积分累加 + 防饱和限幅（防止拎起小车时积分爆表）
     Car_PID.Velocity_Integral += err * 0.005f;// 5ms 积分累加
+    if (Car_PID.Velocity_Integral >  500.0f) Car_PID.Velocity_Integral =  500.0f;//速度为mm/s，这里表示最大积分1m距离回到原位，超出就回不来。
+    if (Car_PID.Velocity_Integral < -500.0f) Car_PID.Velocity_Integral = -500.0f;//推一下小车看是否能回到原点，一直来回摆动考虑减小ki与最大积分值，回的很慢差的很多加大ki与最大积分值。
 
-    if (Car_PID.Velocity_Integral >  1000.0f) Car_PID.Velocity_Integral =  1000.0f;//速度为mm/s，这里表示最大积分1m距离回到原位，超出就回不来。
-    if (Car_PID.Velocity_Integral < -1000.0f) Car_PID.Velocity_Integral = -1000.0f;//推一下小车看是否能回到原点，一直来回摆动考虑减小ki与最大积分值，回的很慢差的很多加大ki与最大积分值。
+    // 计算目标倾角偏移量（前倾为正，后仰为负）
+    float target_angle = Car_PID.Velocity_S_Kp * err+ Car_PID.Velocity_S_Ki * Car_PID.Velocity_Integral;
 
-    float pwm2 = Car_PID.Velocity_Kp * err + Car_PID.Velocity_Ki * Car_PID.Velocity_Integral;//推一下小车看是否能快速停下否则加大kp
+    // 【串级核心保护】限制最大允许倾角 ±12°，绝不让速度环把车顶翻
+    if (target_angle >  12.0f) target_angle =  12.0f;
+    if (target_angle < -12.0f) target_angle = -12.0f;
+
+    /********** 直立环 PD 调节 **********/
+
+    //计算角度偏差
+    float bias = mpu6050_data->pitch - (Car_PID.Mech_Zero+target_angle);// 目标倾角 = 机械中值 + 速度环计算出的目标倾角偏移量
+
+    //位置式 PD 核心计算:P 项负责扶正，D 项负责阻尼防震荡
+    float pwm1 = Car_PID.Upright_Kp * bias + Car_PID.Upright_Kd * mpu6050_data->pitch_g;
 
     /********** 转向环 PD 调节 **********/
 
@@ -94,11 +98,10 @@ void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* 
     if (pwm_turn >  800.0f) pwm_turn =  800.0f;
     if (pwm_turn < -800.0f) pwm_turn = -800.0f;
 
-
     
-    /********** 并联相加 **********/
-    int pwm_l= (int)(pwm1 + pwm2 + pwm_turn);//只截断一次小数精度，最大限度保留原始精度。
-    int pwm_r= (int)(pwm1 + pwm2 - pwm_turn);
+    /********** 差速叠加 **********/
+    int pwm_l= (int)(pwm1 + pwm_turn);//只截断一次小数精度，最大限度保留原始精度。
+    int pwm_r= (int)(pwm1 - pwm_turn);
 
     //PWM 限幅
     if (pwm_l >  Car_PID.PWM_Max) pwm_l =  Car_PID.PWM_Max;

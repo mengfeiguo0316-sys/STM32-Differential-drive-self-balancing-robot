@@ -18,6 +18,8 @@ typedef struct {
     //  速度环 PI 参数
     float Velocity_Kp;
     float Velocity_Ki;
+    float Velocity_S_Kp;
+    float Velocity_S_Ki;
     float Velocity_Integral;// 速度环积分累加器
     float target_speed;
 
