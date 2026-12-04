@@ -4,6 +4,8 @@
 #include "AT8236.h" 
 #include "MPU6050.h"   
 #include "encoder.h"
+#include <stdint.h>
+#include <sys/_intsup.h>
 
 typedef struct {
     //机械中值与保护阈值
@@ -16,15 +18,18 @@ typedef struct {
     //  速度环 PI 参数
     float Velocity_Kp;
     float Velocity_Ki;
+    float Velocity_S_Kp;
+    float Velocity_S_Ki;
     float Velocity_Integral;// 速度环积分累加器
     float target_speed;
 
     //  转向环 PD 参数
     float Turn_Kp;
     float Turn_Kd;
+    float target_turn;
+    float target_yaw;
+    uint8_t Bluetooth_Control; // 蓝牙连接状态标志（1=已连接，0=未连接）
 
-    //  硬件死区与限幅 
-    int   Motor_Deadzone;   
     int   PWM_Max;          
 } Balance_PID_t;
 

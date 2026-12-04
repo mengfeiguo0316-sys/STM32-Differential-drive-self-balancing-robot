@@ -41,8 +41,8 @@ uint16_t VOFA_Plus_PackData(VOFA_Data_t *vofa_data, uint8_t *send_buf, uint16_t 
 
     // FireWater 模式：按指定格式输出文本，例如 "x:100.0,y:95.5,z:20.0\r\n"
     uint16_t len = snprintf((char *)send_buf, buf_len, "%.1f,%.1f\r\n",
-                            vofa_data->pitch,
-                            vofa_data->pitch_g);
+                            vofa_data->yaw,
+                            vofa_data->gz);
     return len; // 返回实际写入长度
 
 #elif VOFA_PROTOCOL == 2 // RawData 模式

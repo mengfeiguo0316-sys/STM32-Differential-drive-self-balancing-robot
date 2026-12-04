@@ -120,13 +120,13 @@ inline static void MPU6050_GetAngle(void)
     mpu6050_data.pitch_g = -pitch.gyro_rate; // 俯仰角速度，供直立环 PID 的 D 项使用
 
     mpu6050_data.row   = -CF_Update(&row,   clean_ax, clean_az, mpu6050_data.gy);  // X加速度 + Y陀螺，输出取负
-    mpu6050_data.row_g   = row.gyro_rate;  // 横滚角速度
 
-    //Yaw 航向角积分（加入 ±0.15 °/s 死区，抑制静止温漂）
-    if (mpu6050_data.gz > 0.15f || mpu6050_data.gz < -0.15f)
-    {
-        mpu6050_data.yaw += mpu6050_data.gz * 0.005f;
-    }
+    //Yaw 航向角积分（加入 ±15 °/s 死区，抑制静止温漂）
+    // Yaw 航向角积分（实车建议 ±1.0 °/s ~ ±1.5 °/s，兼顾防温漂与低速精度）
+if (mpu6050_data.gz > 1.0f || mpu6050_data.gz < -1.0f)
+{
+    mpu6050_data.yaw += mpu6050_data.gz * 0.005f;
+}
 }
 
 

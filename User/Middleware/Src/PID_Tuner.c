@@ -1,9 +1,9 @@
 /************************************************
- * Developer : Gonk
+ * Developer : claude
  * Version   : V2.1.0
  * Updated   : 2026-12-01
  *
- * Description:PID 参数整定协议实现（精简版）
+ * Description:PID 参数整定协议实现
  *             直接读写 PID.c 中的 Car_PID，不使用任何自定义结构体。
  *             模块状态全部为文件内 static 变量。
  *
@@ -94,7 +94,6 @@ static uint8_t InRange(float value, float min, float max)
 static uint8_t ApplyAssignment(const char *key, const char *text, uint8_t apply)
 {
     float value;
-    int int_value;
 
     if (ParseFloat(text, &value) == 0U)
     {
@@ -111,6 +110,11 @@ static uint8_t ApplyAssignment(const char *key, const char *text, uint8_t apply)
         if (InRange(value, -10000.0f, 10000.0f) == 0U) return 0U;
         if (apply != 0U) Car_PID.Upright_Kd = value;
     }
+    else if (strcmp(key, "zero") == 0)
+    {
+        if (InRange(value, -90.0f, 90.0f) == 0U) return 0U;
+        if (apply != 0U) Car_PID.Mech_Zero = value;
+    }
     else if (strcmp(key, "v_kp") == 0)
     {
         if (InRange(value, -10000.0f, 10000.0f) == 0U) return 0U;
@@ -120,6 +124,11 @@ static uint8_t ApplyAssignment(const char *key, const char *text, uint8_t apply)
     {
         if (InRange(value, -10000.0f, 10000.0f) == 0U) return 0U;
         if (apply != 0U) Car_PID.Velocity_Ki = value;
+    }
+    else if (strcmp(key, "v_speed") == 0)
+    {
+        if (InRange(value, -1000.0f, 1000.0f) == 0U) return 0U;   /* mm/s */
+        if (apply != 0U) Car_PID.target_speed = value;
     }
     else if (strcmp(key, "t_kp") == 0)
     {
@@ -131,17 +140,21 @@ static uint8_t ApplyAssignment(const char *key, const char *text, uint8_t apply)
         if (InRange(value, -10000.0f, 10000.0f) == 0U) return 0U;
         if (apply != 0U) Car_PID.Turn_Kd = value;
     }
-    else if (strcmp(key, "zero") == 0)
+    else if (strcmp(key, "t_turn") == 0)
     {
-        if (InRange(value, -90.0f, 90.0f) == 0U) return 0U;
-        if (apply != 0U) Car_PID.Mech_Zero = value;
+        if (InRange(value, -180.0f, 180.0f) == 0U) return 0U;     /* 转向油门 */
+        if (apply != 0U) Car_PID.target_turn = value;
     }
-    else if (strcmp(key, "pwm_max") == 0)
+    else if (strcmp(key, "t_yaw") == 0)
     {
-        if (InRange(value, 0.0f, 3599.0f) == 0U) return 0U;
-        int_value = (int)value;
-        if ((float)int_value != value) return 0U;
-        if (apply != 0U) Car_PID.PWM_Max = int_value;
+        if (InRange(value, -360.0f, 360.0f) == 0U) return 0U;     /* 目标航向角 deg */
+        if (apply != 0U) Car_PID.target_yaw = value;
+    }
+    else if (strcmp(key, "bt") == 0)
+    {
+        /* 0 = 定点旋转（t_yaw 生效），1 = 蓝牙转向（t_turn 生效） */
+        if ((value != 0.0f) && (value != 1.0f)) return 0U;
+        if (apply != 0U) Car_PID.Bluetooth_Control = (uint8_t)value;
     }
     else
     {
@@ -216,16 +229,20 @@ static void ReplyGet(void)
     int len;
 
     len = snprintf(buffer, sizeof(buffer),
-                   "u_kp=%.3f,u_kd=%.3f,v_kp=%.3f,v_ki=%.3f,"
-                   "t_kp=%.3f,t_kd=%.3f,zero=%.3f,pwm_max=%d\r\n",
+                   "u_kp=%.3f,u_kd=%.3f,zero=%.3f,"
+                   "v_kp=%.3f,v_ki=%.3f,v_speed=%.3f,"
+                   "t_kp=%.3f,t_kd=%.3f,t_turn=%.3f,t_yaw=%.3f,bt=%d\r\n",
                    (double)Car_PID.Upright_Kp,
                    (double)Car_PID.Upright_Kd,
+                   (double)Car_PID.Mech_Zero,
                    (double)Car_PID.Velocity_Kp,
                    (double)Car_PID.Velocity_Ki,
+                   (double)Car_PID.target_speed,
                    (double)Car_PID.Turn_Kp,
                    (double)Car_PID.Turn_Kd,
-                   (double)Car_PID.Mech_Zero,
-                   Car_PID.PWM_Max);
+                   (double)Car_PID.target_turn,
+                   (double)Car_PID.target_yaw,
+                   (int)Car_PID.Bluetooth_Control);
 
     if (len > 0)
     {
