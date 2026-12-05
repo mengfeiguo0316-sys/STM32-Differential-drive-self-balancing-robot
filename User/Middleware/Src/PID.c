@@ -19,8 +19,8 @@
 
 Balance_PID_t Car_PID;
 
-/**
-* @brief  初始化 位置式PID 控制器参数
+/*
+ * @brief  初始化 位置式PID 控制器参数
  */
 void Balance_PID_Init(void)
 {
@@ -31,8 +31,8 @@ void Balance_PID_Init(void)
 
     Car_PID.Velocity_Kp       = 6.0f;
     Car_PID.Velocity_Ki       = 2.0f;
-    Car_PID.Velocity_S_Kp = 0.015f;  // 相当于并联的 4.5 (0.015 * 300 = 4.5)
-    Car_PID.Velocity_S_Ki = 0.004f;  // 相当于并联的 1.2 (0.004 * 300 = 1.2)
+    Car_PID.Velocity_S_Kp = 0.023f;
+    Car_PID.Velocity_S_Ki = 0.010f;
     Car_PID.target_speed      = 0.0f;
     Car_PID.Velocity_Integral = 0.0f;
 
@@ -51,7 +51,7 @@ void Balance_PID_Init(void)
 * @param  mpu6050_data: MPU6050 数据结构体指针
 * @param  encoder_L: 左轮编码器数据结构体指针
 * @param  encoder_R: 右轮编码器数据结构体指针
- */
+*/
 void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* encoder_R)
 {
     //倾倒硬保护:角度偏离平衡点超过 45° 说明已倒地，立刻断电保护电机
@@ -72,8 +72,8 @@ void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* 
 
     //积分累加 + 防饱和限幅（防止拎起小车时积分爆表）
     Car_PID.Velocity_Integral += err * 0.005f;// 5ms 积分累加
-    if (Car_PID.Velocity_Integral >  500.0f) Car_PID.Velocity_Integral =  500.0f;//速度为mm/s，这里表示最大积分1m距离回到原位，超出就回不来。
-    if (Car_PID.Velocity_Integral < -500.0f) Car_PID.Velocity_Integral = -500.0f;//推一下小车看是否能回到原点，一直来回摆动考虑减小ki与最大积分值，回的很慢差的很多加大ki与最大积分值。
+    if (Car_PID.Velocity_Integral >  1000.0f) Car_PID.Velocity_Integral =  1000.0f;//速度为mm/s，这里表示最大积分1m距离回到原位，超出就回不来。
+    if (Car_PID.Velocity_Integral < -1000.0f) Car_PID.Velocity_Integral = -1000.0f;//推一下小车看是否能回到原点，一直来回摆动考虑减小ki与最大积分值，回的很慢差的很多加大ki与最大积分值。
 
     // 计算目标倾角偏移量（前倾为正，后仰为负）
     float target_angle = Car_PID.Velocity_S_Kp * err+ Car_PID.Velocity_S_Ki * Car_PID.Velocity_Integral;

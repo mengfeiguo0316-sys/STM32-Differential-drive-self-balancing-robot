@@ -83,9 +83,6 @@ void MX_GPIO_Init(void)
   HAL_GPIO_Init(INT_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
-  /* 注意：优先级必须低于 USART1(0) 与 SysTick(1)，否则 MPU6050 的软 I2C
-     采样中断（约 1.4ms @200Hz）期间串口接收无法得到服务，115200 下会大量
-     丢字节/触发 ORE，调参指令表现为大多回复 err。CubeMX 中需同步修改。 */
   HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);
   HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
 

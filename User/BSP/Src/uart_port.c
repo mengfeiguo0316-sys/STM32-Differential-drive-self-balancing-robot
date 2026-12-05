@@ -3,7 +3,7 @@
  * Version   : V1.0.0
  * Updated   : 2026-12-01
  *
- * Description:USART1 字节流传输适配层实现
+ * Description:USART3 字节流传输适配层实现（蓝牙透传模块，9600-8-N-1）
  *             中断里只做两件事：把收到的字节放入环形缓冲区、
  *             重新挂接下一次接收，协议解析全部留给主循环。
  ************************************************/
@@ -24,9 +24,9 @@ static void UART_Port_StartRx(void)
         return;
     }
 
-    if (huart1.RxState == HAL_UART_STATE_READY)
+    if (huart3.RxState == HAL_UART_STATE_READY)
     {
-        (void)HAL_UART_Receive_IT(&huart1, &s_rx_byte, 1U);
+        (void)HAL_UART_Receive_IT(&huart3, &s_rx_byte, 1U);
     }
 }
 
@@ -69,7 +69,7 @@ void UART_Port_Write(const uint8_t *data, uint16_t len)
         return;
     }
 
-    (void)HAL_UART_Transmit(&huart1, data, len, UART_PORT_TX_TIMEOUT_MS);
+    (void)HAL_UART_Transmit(&huart3, data, len, UART_PORT_TX_TIMEOUT_MS);
 }
 
 uint32_t UART_Port_GetRxOverflowCount(void)
@@ -85,7 +85,7 @@ uint32_t UART_Port_GetRxOverflowCount(void)
  */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
-    if ((huart->Instance != USART1) || (s_initialized == 0U))
+    if ((huart->Instance != USART3) || (s_initialized == 0U))
     {
         return;
     }
@@ -102,7 +102,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
  */
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
-    if ((huart->Instance != USART1) || (s_initialized == 0U))
+    if ((huart->Instance != USART3) || (s_initialized == 0U))
     {
         return;
     }

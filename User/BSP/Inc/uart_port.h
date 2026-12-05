@@ -3,12 +3,12 @@
  * Version   : V1.0.0
  * Updated   : 2026-12-01
  *
- * Description:USART1 字节流传输适配层（BSP）
+ * Description:USART3 字节流传输适配层（BSP，蓝牙透传模块，9600-8-N-1）
  *             - 接收：中断逐字节入环形缓冲区，应用层从缓冲区取数据
  *             - 发送：阻塞式发送，供调参协议回复使用
  *             - 只负责“搬运字节”，不解析任何协议
  *
- * 依赖：MX_USART1_UART_Init() 必须先完成初始化，
+ * 依赖：MX_USART3_UART_Init() 必须先完成初始化，
  *       然后才能调用 UART_Port_Init()。
  ************************************************/
 #ifndef __UART_PORT_H
@@ -17,7 +17,7 @@
 #include <stdint.h>
 
 #define UART_PORT_RX_BUF_SIZE    256U   /* 必须是 2 的幂 */
-#define UART_PORT_TX_TIMEOUT_MS  100U
+#define UART_PORT_TX_TIMEOUT_MS  500U   /* 9600 波特率下 get 回复约 170ms，留足余量 */
 
 /* 初始化：清空接收缓冲区并使能串口接收中断 */
 void UART_Port_Init(void);
