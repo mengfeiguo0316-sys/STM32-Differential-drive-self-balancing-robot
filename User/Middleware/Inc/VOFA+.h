@@ -8,7 +8,9 @@
 
 /* ==================== 核心宏开关 ==================== */
 // 开启/关闭VOFA+调试功能，调试时置1，量产时置0
-#define VOFA_PLUS_ENABLE        1
+// 注意：VOFA+ 使用 USART1(huart1)，当前工程已按 CubeMX 配置移除 USART1，
+//       保持置 0 才能编译；以后在 CubeMX 里重新加回 USART1 后再改回 1。
+#define VOFA_PLUS_ENABLE        0
 #if VOFA_PLUS_ENABLE
 
 /* ==================== 硬件配置（根据工程实际修改） ==================== */
@@ -34,8 +36,8 @@ void VOFA_Plus_SendEncoderData2(void);
 #define VOFA_Plus_PackData(vofa_data, send_buf, buf_len)  ((uint16_t)0)
 #define VOFA_Plus_SendData(data)                          ((void)0)
 #define VOFA_Plus_SendMPU6050Data()                       ((void)0)
-#define VOFA_Plus_SendEncoderData(void)                      ((void)0)
-#define VOFA_Plus_SendEncoderData2(void)                      ((void)0)
+#define VOFA_Plus_SendEncoderData()                       ((void)0)
+#define VOFA_Plus_SendEncoderData2()                      ((void)0)
 #endif /* VOFA_PLUS_ENABLE */ 
 
 #endif /* __VOFA_H */

@@ -15,7 +15,7 @@
 #include "PID.h" 
 #include <stdint.h>
 
-#define SERIAL_PID   1 //PID 模式控制器开关
+#define SERIAL_PID   1//PID 模式控制器开关
 
 Balance_PID_t Car_PID;
 
@@ -38,7 +38,7 @@ void Balance_PID_Init(void)
 
     Car_PID.Turn_Kp           = 20.0f;
     Car_PID.Turn_Kd           = 12.0f;
-    Car_PID.Bluetooth_Control = 0;//蓝牙模式
+    Car_PID.Bluetooth_Control = 1;//蓝牙模式
     Car_PID.target_turn       = 0.0f;//转向油门
     Car_PID.target_yaw        = 0.0f;//定点旋转模式
 
@@ -57,7 +57,7 @@ void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* 
     //倾倒硬保护:角度偏离平衡点超过 45° 说明已倒地，立刻断电保护电机
     if (mpu6050_data->pitch - Car_PID.Mech_Zero> 45.0f || mpu6050_data->pitch - Car_PID.Mech_Zero< -45.0f)
     {
-        Car_PID.Velocity_Integral = 0.0f;// 【必须补上这句！】防止倒地或拎起后积分残留，一落地直接飞车
+        Car_PID.Velocity_Integral = 0.0f;//防止倒地或拎起后积分残留，一落地直接飞车
         Motor_Set(0, 0);
         return;
     }
@@ -91,14 +91,23 @@ void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* 
     float pwm1 = Car_PID.Upright_Kp * bias + Car_PID.Upright_Kd * mpu6050_data->pitch_g;
 
     /********** 转向环 PD 调节 **********/
-
-    float pwm_turn=Car_PID.Turn_Kp*Car_PID.target_turn + Car_PID.Turn_Kd*mpu6050_data->gz;
+    float pwm_turn=0;
+    if(Car_PID.Bluetooth_Control)
+    {
+        // target_turn 为转向油门（0=直行/原地锁头，正/负=左右转）
+        pwm_turn=Car_PID.Turn_Kp*Car_PID.target_turn + Car_PID.Turn_Kd*mpu6050_data->gz;
+    }
+    else
+    {
+        //定点旋转（yaw会漂移，短期很准。需要九轴磁力计来修正）
+        float yaw_err = mpu6050_data->yaw - Car_PID.target_yaw;
+        pwm_turn=Car_PID.Turn_Kp*yaw_err + Car_PID.Turn_Kd*mpu6050_data->gz;
+    }
 
     // 限制转向环最大权限，永远给直立环留足保命余量
     if (pwm_turn >  800.0f) pwm_turn =  800.0f;
     if (pwm_turn < -800.0f) pwm_turn = -800.0f;
 
-    
     /********** 差速叠加 **********/
     int pwm_l= (int)(pwm1 + pwm_turn);//只截断一次小数精度，最大限度保留原始精度。
     int pwm_r= (int)(pwm1 - pwm_turn);
