@@ -13,7 +13,7 @@
  * All rights reserved.
  ************************************************/
 #include "PID.h" 
-#include <stdint.h>
+
 
 #define SERIAL_PID   1//PID 模式控制器开关
 
