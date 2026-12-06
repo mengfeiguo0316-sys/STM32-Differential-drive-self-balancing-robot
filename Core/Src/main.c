@@ -93,8 +93,8 @@ int main(void)
   MX_TIM8_Init();
   MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_Delay(500); // 等待芯片上电时序完成稳定
-  app_Tasks_Init();
+  HAL_Delay(100); // 等待芯片上电时序完成稳定
+  app_Tasks_Init();// 初始化任务
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -104,11 +104,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    app_task_LED1_TOGGLE();
-    app_task_PID_Tuner();
-    //app_task_VOFA_Plus();
-    //app_task_VOFA_Plus2();
-    //app_task_Motor_Control();
+    app_task_LED1_TOGGLE();//程序运行标志
+    app_task_PID_Tuner();//PID调参任务与蓝牙控制任务
   }
   /* USER CODE END 3 */
 }

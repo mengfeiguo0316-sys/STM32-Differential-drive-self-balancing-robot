@@ -24,6 +24,7 @@
 #include "led.h"
 #include "AT8236.h"
 #include "Encoder.h"
+#include "Buzzer.h"
 #include "PID.h"
 #include "PID_Tuner.h"
 #include "uart_port.h"
@@ -66,15 +67,6 @@ void app_task_LED1_TOGGLE(void)
 	BSP_LED_Toggle(LED1);
 }
 
-void app_task_Motor_Control(void)
-{
-    //电机右轮给负，俩轮极性一样。
-	PERIODIC(Motor,1000);
-    static int left=500;
-    static int right=500;
-    Motor_Set(left, -right);
-}
-
 void app_task_PID_Tuner(void)
 {
     uint8_t  chunk[32];
@@ -87,7 +79,13 @@ void app_task_PID_Tuner(void)
     }
 }
 
+
+
+
+
+
 /************************************************硬实时任务 中断实时处理************************************************/
+
 /**
  * @brief   MPU6050 数据解算完毕中断回调函数
  */
@@ -100,6 +98,11 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         PID_Control(&mpu6050_data, &Encoder_L, &Encoder_R); // PID 控制
     }
 }
+
+
+
+
+
 
 
 /************************************************ 应用层底层依赖函数 ************************************************/

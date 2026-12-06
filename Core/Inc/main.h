@@ -79,6 +79,8 @@ void Error_Handler(void);
 #define R_Encoder1_GPIO_Port GPIOC
 #define R_Encoder2_Pin GPIO_PIN_7
 #define R_Encoder2_GPIO_Port GPIOC
+#define Buzzer_Pin GPIO_PIN_15
+#define Buzzer_GPIO_Port GPIOA
 #define L_Encoder1_Pin GPIO_PIN_6
 #define L_Encoder1_GPIO_Port GPIOB
 #define L_Encoder2_Pin GPIO_PIN_7
