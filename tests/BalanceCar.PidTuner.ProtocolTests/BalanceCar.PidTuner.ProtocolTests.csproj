@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>BalanceCar.PidTuner.ProtocolTests</RootNamespace>
+    <AssemblyName>BalanceCar.PidTuner.ProtocolTests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BalanceCar.PidTuner.Core\BalanceCar.PidTuner.Core.csproj" />
+  </ItemGroup>
+
+</Project>

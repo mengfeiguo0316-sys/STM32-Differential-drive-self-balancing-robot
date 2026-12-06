@@ -1,0 +1,49 @@
+# ── .NET 构建产物 ─────────────────────────────
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.dll
+*.exe
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ── Visual Studio / Rider / VS Code ───────────
+.vs/
+.vscode/
+.idea/
+*.DotSettings.user
+*.sln.ide/
+launchSettings.json
+
+# ── 测试与覆盖率 ──────────────────────────────
+TestResults/
+[Cc]overage*/
+*.coverage
+*.coveragexml
+
+# ── 上位机运行时产物（本机，不入库）───────────
+crash.log
+*.log
+app-settings.json
+*.json.user
+
+# ── 系统文件 ──────────────────────────────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ── 临时目录 ──────────────────────────────────
+_temp/
+tmp/
+*.tmp
+*.bak
+*.orig
