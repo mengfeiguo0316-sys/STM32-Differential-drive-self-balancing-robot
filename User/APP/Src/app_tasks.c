@@ -41,7 +41,7 @@ void app_Tasks_Init(void)
     Encoder_Init();
     Balance_PID_Init();
     MPU6050_Init();
-    UART_Port_Init();//必须在 MX_USART1_UART_Init() 和 Balance_PID_Init() 之后调用，
+    UART_Port_Init();//必须在 MX_USART3_UART_Init() 和 Balance_PID_Init() 之后调用
     PID_Tuner_Init(UART_Port_Write);
     VOFA_Plus_Init();
 }

@@ -23,7 +23,7 @@
 #include "PID.h"
 
 #define PID_TUNER_LINE_MAX   96U
-#define PID_TUNER_REPLY_MAX  192U
+#define PID_TUNER_REPLY_MAX  256U
 #define PID_TUNER_MAX_ITEMS  5U
 
 /* 模块内部状态 */
@@ -124,6 +124,16 @@ static uint8_t ApplyAssignment(const char *key, const char *text, uint8_t apply)
     {
         if (InRange(value, -10000.0f, 10000.0f) == 0U) return 0U;
         if (apply != 0U) Car_PID.Velocity_Ki = value;
+    }
+    else if (strcmp(key, "v_s_kp") == 0)
+    {
+        if (InRange(value, -10.0f, 10.0f) == 0U) return 0U;       /* 串级速度环→目标倾角 */
+        if (apply != 0U) Car_PID.Velocity_S_Kp = value;
+    }
+    else if (strcmp(key, "v_s_ki") == 0)
+    {
+        if (InRange(value, -10.0f, 10.0f) == 0U) return 0U;       /* 串级速度环→目标倾角 */
+        if (apply != 0U) Car_PID.Velocity_S_Ki = value;
     }
     else if (strcmp(key, "v_speed") == 0)
     {
@@ -230,13 +240,15 @@ static void ReplyGet(void)
 
     len = snprintf(buffer, sizeof(buffer),
                    "u_kp=%.3f,u_kd=%.3f,zero=%.3f,"
-                   "v_kp=%.3f,v_ki=%.3f,v_speed=%.3f,"
+                   "v_kp=%.3f,v_ki=%.3f,v_s_kp=%.3f,v_s_ki=%.3f,v_speed=%.3f,"
                    "t_kp=%.3f,t_kd=%.3f,t_turn=%.3f,t_yaw=%.3f,bt=%d\r\n",
                    (double)Car_PID.Upright_Kp,
                    (double)Car_PID.Upright_Kd,
                    (double)Car_PID.Mech_Zero,
                    (double)Car_PID.Velocity_Kp,
                    (double)Car_PID.Velocity_Ki,
+                   (double)Car_PID.Velocity_S_Kp,
+                   (double)Car_PID.Velocity_S_Ki,
                    (double)Car_PID.target_speed,
                    (double)Car_PID.Turn_Kp,
                    (double)Car_PID.Turn_Kd,
