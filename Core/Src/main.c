@@ -92,6 +92,7 @@ int main(void)
   MX_TIM4_Init();
   MX_TIM8_Init();
   MX_USART3_UART_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(100); // 等待芯片上电时序完成稳定
   app_Tasks_Init();// 初始化任务
@@ -106,6 +107,7 @@ int main(void)
     /* USER CODE BEGIN 3 */
     app_task_LED1_TOGGLE();//程序运行标志
     app_task_PID_Tuner();//PID调参任务与蓝牙控制任务
+    app_task_HC_SR04();//超声波测距任务
   }
   /* USER CODE END 3 */
 }

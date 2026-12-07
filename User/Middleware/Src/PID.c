@@ -33,7 +33,7 @@ void Balance_PID_Init(void)
     Car_PID.Velocity_Ki       = 2.0f;
     Car_PID.Velocity_S_Kp = 0.023f;
     Car_PID.Velocity_S_Ki = 0.010f;
-    Car_PID.target_speed      = 0.0f;
+    Car_PID.target_speed      = 3.0f;
     Car_PID.Velocity_Integral = 0.0f;
 
     Car_PID.Turn_Kp           = 20.0f;
@@ -195,4 +195,24 @@ void PID_Control(MPU6050_Data_t* mpu6050_data, encoder_t* encoder_L, encoder_t* 
 //AT8236低速时速度线性本来就好所以不需要加入死区补偿，更何况KP值本来就很大低速时0.5度就能给到150的pwm值加上160的死区补偿就会导致小车速度在平衡点来回暴力阶跃冲击。
 //去除死区：相当于连续的线性斜坡代替了生硬的死区台阶
 
+
+static void Speed_slope_compensation(void)
+{
+    // 速度环斜坡补偿，低速时增加斜坡补偿，防止小车在低速时无法克服摩擦力而停滞
+    if (Car_PID.target_speed > 0.0f && Car_PID.target_speed < 50.0f)
+    {
+        Car_PID.Velocity_S_Kp = 0.030f;
+        Car_PID.Velocity_S_Ki = 0.015f;
+    }
+    else if (Car_PID.target_speed < 0.0f && Car_PID.target_speed > -50.0f)
+    {
+        Car_PID.Velocity_S_Kp = 0.030f;
+        Car_PID.Velocity_S_Ki = 0.015f;
+    }
+    else
+    {
+        Car_PID.Velocity_S_Kp = 0.023f;
+        Car_PID.Velocity_S_Ki = 0.010f;
+    }
+}
 
