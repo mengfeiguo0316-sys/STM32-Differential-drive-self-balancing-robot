@@ -1,3 +1,17 @@
+/************************************************
+ * Developer : Gonk
+ * GitHub    : https://github.com/mengfeiguo0316-sys
+ * Email     : mengfeiguo0316@gmail.com or 2250513147@qq.com
+ * Phone     : 199 5063 9665
+ *
+ * Version   : V1.0.0
+ * Updated   : 2026-12-7
+ *
+ * Description: 超声波测距模块驱动，使用 TIM2 的输入捕获功能测量回波脉冲宽度，计算距离。
+ *   
+ * Copyright (c) 2026 Gonk
+ * All rights reserved.
+ ************************************************/
 #include "Delay.h"
 #include "HC-SR04.h"
 #include "stm32f1xx_hal_tim.h"

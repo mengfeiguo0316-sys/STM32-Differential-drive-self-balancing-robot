@@ -59,6 +59,10 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define Trig_Pin GPIO_PIN_15
 #define Trig_GPIO_Port GPIOC
+#define test_Pin GPIO_PIN_0
+#define test_GPIO_Port GPIOC
+#define Battery_Pin GPIO_PIN_1
+#define Battery_GPIO_Port GPIOC
 #define LED1_Pin GPIO_PIN_2
 #define LED1_GPIO_Port GPIOC
 #define LED2_Pin GPIO_PIN_3

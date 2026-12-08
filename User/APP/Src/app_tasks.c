@@ -36,6 +36,7 @@
 //函数声明
 inline static void MPU6050_GetAngle(void);
 
+static uint8_t mode = 0;
 /************************************************ 应用任务初始化 ************************************************/
 void app_Tasks_Init(void)
 {
@@ -87,6 +88,16 @@ void app_task_HC_SR04(void)
     PERIODIC(HC_SR04_Trig, 60);
     HC_SR04_Trig();
 }
+
+void app_task_Switch_Mode(void)
+{
+    PERIODIC(HC_SR04_Trig, 500);
+    if(BSP_KEY_Scan(KEY_ID_0) == KEY_LONG)
+	{
+		mode++;
+		mode = mode % 3;
+	}
+}
 /************************************************硬实时任务 中断实时处理************************************************/
 
 /**
@@ -110,8 +121,22 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         {
             BUZZER_OFF();
         }
+		switch(mode)
+		{
+			case 0://正常平地模式
+			PID_Control(&mpu6050_data, &Encoder_L, &Encoder_R);
+				break;
+			case 1://爬坡模式
 
-        PID_Control(&mpu6050_data, &Encoder_L, &Encoder_R); 
+				break;
+			case 2://超声波跟随模式  
+
+				break;
+			default:
+				mode = 0;
+				break;	
+		}
+        
     }
 }
 
@@ -134,12 +159,11 @@ inline static void MPU6050_GetAngle(void)
 
     mpu6050_data.row   = -CF_Update(&row,   clean_ax, clean_az, mpu6050_data.gy);  // X加速度 + Y陀螺，输出取负
 
-    //Yaw 航向角积分（加入 ±15 °/s 死区，抑制静止温漂）
     // Yaw 航向角积分（实车建议 ±1.0 °/s ~ ±1.5 °/s，兼顾防温漂与低速精度）
-if (mpu6050_data.gz > 1.0f || mpu6050_data.gz < -1.0f)
-{
-    mpu6050_data.yaw += mpu6050_data.gz * 0.005f;
-}
+	if (mpu6050_data.gz > 1.0f || mpu6050_data.gz < -1.0f)
+	{
+    	mpu6050_data.yaw += mpu6050_data.gz * 0.005f;
+	}
 }
 
 
