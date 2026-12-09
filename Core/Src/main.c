@@ -99,7 +99,7 @@ int main(void)
   MX_ADC1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_Delay(100); // 等待芯片上电时序完成稳定
+  HAL_Delay(200); // 等待芯片上电时序完成稳定
   app_Tasks_Init();// 初始化任务
   /* USER CODE END 2 */
 
@@ -110,6 +110,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    //app_task_test();
     app_task_PID_Tuner();//PID调参任务与蓝牙控制任务
     app_task_HC_SR04();//超声波测距任务
     app_task_Battery();//电池电压测量任务

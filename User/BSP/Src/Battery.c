@@ -7,7 +7,7 @@
  * Version   : V1.0.0
  * Updated   : 2026-12-9
  *
- * Description: 电池电压，芯片温度测量模块，已做低通滤波。
+ * Description: 电池电压，芯片温度测量模块，已做低通滤波,可以自己选择为均值滤波100次求平均。
  *   
  * Copyright (c) 2026 Gonk
  * All rights reserved.
@@ -17,9 +17,8 @@
 
 
 /* DMA 自动搬运缓冲区：[0] = IN11(电池电压), [1] = TempSensor(芯片温度) */
-static uint16_t s_adc_buf[2]   = {0};
-
-static float    s_bat_voltage  = 12.0f; // 滤波后的电池电压 (V)
+uint16_t s_adc_buf[2]= {0};
+static float    s_bat_voltage  = 11.5f; // 滤波后的电池电压 (V)
 static float    s_chip_temp    = 25.0f; // 滤波后的芯片温度 (°C)
 static uint8_t  s_is_first     = 1;     // 首帧对齐标志
 

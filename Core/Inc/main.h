@@ -57,6 +57,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define Enable_Pin GPIO_PIN_13
+#define Enable_GPIO_Port GPIOC
 #define Trig_Pin GPIO_PIN_15
 #define Trig_GPIO_Port GPIOC
 #define Battery_Pin GPIO_PIN_1
