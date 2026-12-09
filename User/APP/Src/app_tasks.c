@@ -39,8 +39,9 @@
 
 //函数声明
 inline static void MPU6050_GetAngle(void);
+volatile uint8_t g_motor_enabled=0;
+volatile uint8_t mode = 0;
 
-static uint8_t mode = 0;
 /************************************************ 应用任务初始化 ************************************************/
 void app_Tasks_Init(void)
 {
@@ -64,19 +65,21 @@ void app_task_LED1_TOGGLE(void)
 
 void app_task_Switch_Mode(void)
 {
-    PERIODIC(HC_SR04_Trig, 200);
-    if(BSP_KEY_Scan(KEY_ID_0) == KEY_LONG)
+	//“状态变化触发”,主循环每次轮询，无需定时检测。
+    if(BSP_KEY_Scan(KEY_ID_0) == KEY_SHORT)
 	{
 		mode++;
 		mode = mode % 3;
 	}
-
-	if(BSP_KEY_Scan_Enable(KEY_ID_1)==KEY_Enable)
+	//讲初始化放在按键扫描里，避免上电电机状态与按键状态冲突。
+	if(BSP_KEY_Scan_Enable(KEY_ID_1)==KEY_Enable && g_motor_enabled==0)
 	{
+		g_motor_enabled=1;
 		AT8236_Init();
 	}
-	else if(BSP_KEY_Scan_Enable(KEY_ID_1)==KEY_Disable)
+	else if(BSP_KEY_Scan_Enable(KEY_ID_1)==KEY_Disable && g_motor_enabled==1)
 	{
+		g_motor_enabled=0;
 		AT8236_DeInit();
 	}
 }
@@ -104,6 +107,7 @@ void app_task_Battery(void)
     PERIODIC(Battery,200);
 	Battery_Update();
 }
+
 /************************************************测试调参任务 主循环轮询************************************************/
 void app_task_test(void)
 {
@@ -133,8 +137,13 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     if (GPIO_Pin == GPIO_PIN_9)
     {
         MPU6050_GetAngle(); // 更新姿态角与角速度
-        
         Encoder_Get_speed(); //更新俩轮角速度与线速度
+
+		if (!g_motor_enabled) //写在传感器后防止传感器饿死（失能期间完全不读 MPU，DATA_RDY 中断状态一直不清，INT 引脚可能不再产生新的上升沿）
+		{
+    		Car_PID.Velocity_Integral = 0.0f;   
+    		return;                             
+		}
 
 		// 超声波测距模块测得的距离小于 10 cm/电池电压低于10V时，蜂鸣器报警，并且限制前进速度为 0,但是可以倒车。
         if(distance < 20.0f || Battery_GetVoltage() < 10.0f) 
