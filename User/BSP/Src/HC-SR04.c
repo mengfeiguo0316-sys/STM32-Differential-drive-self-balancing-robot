@@ -41,7 +41,7 @@ void HC_SR04_Trig(void)
     hc_updated = 0;
 
     HAL_GPIO_WritePin(Trig_GPIO_Port, Trig_Pin, GPIO_PIN_SET);
-    Delay_us(50); // 发送 50us 的高电平脉冲
+    Delay_us(20); // 发送 50us 的高电平脉冲
     HAL_GPIO_WritePin(Trig_GPIO_Port, Trig_Pin, GPIO_PIN_RESET);
     __HAL_TIM_SET_COUNTER(&htim2, 0); // 计数器清零，重新计数
 }

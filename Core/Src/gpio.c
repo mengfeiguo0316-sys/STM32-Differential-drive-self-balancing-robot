@@ -38,6 +38,7 @@
         * Output
         * EVENT_OUT
         * EXTI
+     PC1   ------> ADCx_IN11
 */
 void MX_GPIO_Init(void)
 {
@@ -68,6 +69,11 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : Battery_Pin */
+  GPIO_InitStruct.Pin = Battery_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+  HAL_GPIO_Init(Battery_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : key_Pin */
   GPIO_InitStruct.Pin = key_Pin;

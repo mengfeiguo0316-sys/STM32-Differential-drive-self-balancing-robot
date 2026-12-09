@@ -13,23 +13,24 @@
  * Copyright (c) 2026 Gonk
  * All rights reserved.
  ************************************************/
-#include"app_tasks.h"
+#include "app_tasks.h"
 #include "MPU6050.h"
 #include "Filter.h"
 #include "fast_math.h"
-#include"Delay.h"
-#include"VOFA+.h"
-#include"Tasks.h"
+#include "Delay.h"
+#include "VOFA+.h"
+#include "Tasks.h"
 #include "key.h"
 #include "led.h"
 #include "AT8236.h"
 #include "Encoder.h"
 #include "Buzzer.h"
-#include"HC-SR04.h"
+#include "HC-SR04.h"
+#include "Battery.h"
 #include "PID.h"
 #include "PID_Tuner.h"
-#include "stm32f1xx_hal_tim.h"
 #include "uart_port.h"
+#include "stm32f1xx_hal_tim.h"
 #include <stdint.h>
 
 
@@ -48,6 +49,7 @@ void app_Tasks_Init(void)
     MPU6050_Init();
     UART_Port_Init();//必须在 MX_USART3_UART_Init() 和 Balance_PID_Init() 之后调用
     PID_Tuner_Init(UART_Port_Write);
+	Battery_Init();
     HC_SR04_Init();
     VOFA_Plus_Init();
 }
@@ -89,6 +91,12 @@ void app_task_HC_SR04(void)
     HC_SR04_Trig();
 }
 
+void app_task_Battery(void)
+{
+    PERIODIC(Battery,200);
+	Battery_Update();
+}
+
 void app_task_Switch_Mode(void)
 {
     PERIODIC(HC_SR04_Trig, 500);
@@ -111,7 +119,8 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         
         Encoder_Get_speed(); //更新俩轮角速度与线速度
 
-        if(distance < 20.0f) // 超声波测距模块测得的距离小于 10 cm 时，蜂鸣器报警，并且限制前进速度为 0,但是可以倒车。
+		// 超声波测距模块测得的距离小于 10 cm/电池电压过低时，蜂鸣器报警，并且限制前进速度为 0,但是可以倒车。
+        if(distance < 20.0f || Battery_GetVoltage() < 11.0f) 
         {
             BUZZER_ON();
             if(Car_PID.target_speed > 0.0f)
@@ -121,6 +130,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         {
             BUZZER_OFF();
         }
+		
 		switch(mode)
 		{
 			case 0://正常平地模式

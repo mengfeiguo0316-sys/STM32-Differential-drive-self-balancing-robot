@@ -19,7 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "adc.h"
-#include "stm32f1xx_hal_adc_ex.h"
+#include "dma.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -90,12 +90,12 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_TIM3_Init();
   MX_TIM4_Init();
   MX_TIM8_Init();
   MX_USART3_UART_Init();
   MX_TIM2_Init();
-  MX_ADC2_Init();
   MX_ADC1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
@@ -110,10 +110,11 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    app_task_LED1_TOGGLE();//程序运行标志
     app_task_PID_Tuner();//PID调参任务与蓝牙控制任务
     app_task_HC_SR04();//超声波测距任务
+    app_task_Battery();//电池电压测量任务
     app_task_Switch_Mode();//模式切换任务
+    app_task_LED1_TOGGLE();//程序运行标志
   }
   /* USER CODE END 3 */
 }
