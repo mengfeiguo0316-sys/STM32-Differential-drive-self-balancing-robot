@@ -53,7 +53,7 @@ key_state_t BSP_KEY_Scan(key_id_t id)
     
             uint32_t hold_time = HAL_GetTick() - cfg->press_time;// 计算从按下到松手一共经历了多少毫秒
 
-            if (hold_time >= 2000) return KEY_LONG;  // 长按！
+            if (hold_time >= 1000) return KEY_LONG;  // 长按！
         
             else if (hold_time >= 20) return KEY_SHORT; // 短按！
         }

@@ -13,29 +13,31 @@
  * Copyright (c) 2026 Gonk
  * All rights reserved.
  ************************************************/
-#include"app_tasks.h"
+#include "app_tasks.h"
 #include "MPU6050.h"
 #include "Filter.h"
 #include "fast_math.h"
-#include"Delay.h"
-#include"VOFA+.h"
-#include"Tasks.h"
+#include "Delay.h"
+#include "VOFA+.h"
+#include "Tasks.h"
 #include "key.h"
 #include "led.h"
 #include "AT8236.h"
 #include "Encoder.h"
 #include "Buzzer.h"
-#include"HC-SR04.h"
+#include "HC-SR04.h"
+#include "Battery.h"
 #include "PID.h"
 #include "PID_Tuner.h"
-#include "stm32f1xx_hal_tim.h"
 #include "uart_port.h"
+#include "stm32f1xx_hal_tim.h"
 #include <stdint.h>
 
 
 //函数声明
 inline static void MPU6050_GetAngle(void);
 
+static uint8_t mode = 0;
 /************************************************ 应用任务初始化 ************************************************/
 void app_Tasks_Init(void)
 {
@@ -47,6 +49,7 @@ void app_Tasks_Init(void)
     MPU6050_Init();
     UART_Port_Init();//必须在 MX_USART3_UART_Init() 和 Balance_PID_Init() 之后调用
     PID_Tuner_Init(UART_Port_Write);
+	Battery_Init();
     HC_SR04_Init();
     VOFA_Plus_Init();
 }
@@ -87,6 +90,22 @@ void app_task_HC_SR04(void)
     PERIODIC(HC_SR04_Trig, 60);
     HC_SR04_Trig();
 }
+
+void app_task_Battery(void)
+{
+    PERIODIC(Battery,200);
+	Battery_Update();
+}
+
+void app_task_Switch_Mode(void)
+{
+    PERIODIC(HC_SR04_Trig, 500);
+    if(BSP_KEY_Scan(KEY_ID_0) == KEY_LONG)
+	{
+		mode++;
+		mode = mode % 3;
+	}
+}
 /************************************************硬实时任务 中断实时处理************************************************/
 
 /**
@@ -100,7 +119,8 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         
         Encoder_Get_speed(); //更新俩轮角速度与线速度
 
-        if(distance < 20.0f) // 超声波测距模块测得的距离小于 10 cm 时，蜂鸣器报警，并且限制前进速度为 0,但是可以倒车。
+		// 超声波测距模块测得的距离小于 10 cm/电池电压过低时，蜂鸣器报警，并且限制前进速度为 0,但是可以倒车。
+        if(distance < 20.0f || Battery_GetVoltage() < 11.0f) 
         {
             BUZZER_ON();
             if(Car_PID.target_speed > 0.0f)
@@ -110,8 +130,23 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         {
             BUZZER_OFF();
         }
+		
+		switch(mode)
+		{
+			case 0://正常平地模式
+			PID_Control(&mpu6050_data, &Encoder_L, &Encoder_R);
+				break;
+			case 1://爬坡模式
 
-        PID_Control(&mpu6050_data, &Encoder_L, &Encoder_R); 
+				break;
+			case 2://超声波跟随模式  
+
+				break;
+			default:
+				mode = 0;
+				break;	
+		}
+        
     }
 }
 
@@ -134,12 +169,11 @@ inline static void MPU6050_GetAngle(void)
 
     mpu6050_data.row   = -CF_Update(&row,   clean_ax, clean_az, mpu6050_data.gy);  // X加速度 + Y陀螺，输出取负
 
-    //Yaw 航向角积分（加入 ±15 °/s 死区，抑制静止温漂）
     // Yaw 航向角积分（实车建议 ±1.0 °/s ~ ±1.5 °/s，兼顾防温漂与低速精度）
-if (mpu6050_data.gz > 1.0f || mpu6050_data.gz < -1.0f)
-{
-    mpu6050_data.yaw += mpu6050_data.gz * 0.005f;
-}
+	if (mpu6050_data.gz > 1.0f || mpu6050_data.gz < -1.0f)
+	{
+    	mpu6050_data.yaw += mpu6050_data.gz * 0.005f;
+	}
 }
 
 
