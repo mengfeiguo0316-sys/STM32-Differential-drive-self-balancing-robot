@@ -29,21 +29,24 @@
 #include "Battery.h"
 #include "PID.h"
 #include "PID_Tuner.h"
+#include "stm32f1xx_hal_def.h"
+#include "stm32f1xx_hal_uart.h"
 #include "uart_port.h"
 #include "stm32f1xx_hal_tim.h"
+#include "usart.h"
 #include <stdint.h>
 
 
 //函数声明
 inline static void MPU6050_GetAngle(void);
+volatile uint8_t g_motor_enabled=0;
+volatile uint8_t mode = 0;
 
-static uint8_t mode = 0;
 /************************************************ 应用任务初始化 ************************************************/
 void app_Tasks_Init(void)
 {
 	Delay_Init();
     Filter_Init();
-    AT8236_Init();
     Encoder_Init();
     Balance_PID_Init();
     MPU6050_Init();
@@ -54,23 +57,31 @@ void app_Tasks_Init(void)
     VOFA_Plus_Init();
 }
 /************************************************软实时任务 主循环轮询************************************************/
-void app_task_VOFA_Plus(void)
-{
-	PERIODIC(MPU6050_Debug, 500);
-	VOFA_Plus_SendMPU6050Data();
-}
-
-void app_task_VOFA_Plus2(void)
-{
-	PERIODIC(MPU6050_Debug, 500);
-    VOFA_Plus_SendEncoderData();
-    VOFA_Plus_SendEncoderData2();
-}
-
 void app_task_LED1_TOGGLE(void)
 {
 	PERIODIC(LED1_TOGGLE, 500);
 	BSP_LED_Toggle(LED1);
+}
+
+void app_task_Switch_Mode(void)
+{
+	//“状态变化触发”,主循环每次轮询，无需定时检测。
+    if(BSP_KEY_Scan(KEY_ID_0) == KEY_SHORT)
+	{
+		mode++;
+		mode = mode % 3;
+	}
+	//讲初始化放在按键扫描里，避免上电电机状态与按键状态冲突。
+	if(BSP_KEY_Scan_Enable(KEY_ID_1)==KEY_Enable && g_motor_enabled==0)
+	{
+		g_motor_enabled=1;
+		AT8236_Init();
+	}
+	else if(BSP_KEY_Scan_Enable(KEY_ID_1)==KEY_Disable && g_motor_enabled==1)
+	{
+		g_motor_enabled=0;
+		AT8236_DeInit();
+	}
 }
 
 void app_task_PID_Tuner(void)
@@ -97,14 +108,24 @@ void app_task_Battery(void)
 	Battery_Update();
 }
 
-void app_task_Switch_Mode(void)
+/************************************************测试调参任务 主循环轮询************************************************/
+void app_task_test(void)
 {
-    PERIODIC(HC_SR04_Trig, 500);
-    if(BSP_KEY_Scan(KEY_ID_0) == KEY_LONG)
-	{
-		mode++;
-		mode = mode % 3;
-	}
+	PERIODIC(test ,500);
+	//HAL_UART_Transmit(&huart1,(uint8_t *)s_adc_buf , 4, HAL_MAX_DELAY);
+}
+
+void app_task_VOFA_Plus(void)
+{
+	PERIODIC(MPU6050_Debug, 500);
+	VOFA_Plus_SendMPU6050Data();
+}
+
+void app_task_VOFA_Plus2(void)
+{
+	PERIODIC(MPU6050_Debug, 500);
+    VOFA_Plus_SendEncoderData();
+    VOFA_Plus_SendEncoderData2();
 }
 /************************************************硬实时任务 中断实时处理************************************************/
 
@@ -116,11 +137,16 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     if (GPIO_Pin == GPIO_PIN_9)
     {
         MPU6050_GetAngle(); // 更新姿态角与角速度
-        
         Encoder_Get_speed(); //更新俩轮角速度与线速度
 
-		// 超声波测距模块测得的距离小于 10 cm/电池电压过低时，蜂鸣器报警，并且限制前进速度为 0,但是可以倒车。
-        if(distance < 20.0f || Battery_GetVoltage() < 11.0f) 
+		if (!g_motor_enabled) //写在传感器后防止传感器饿死（失能期间完全不读 MPU，DATA_RDY 中断状态一直不清，INT 引脚可能不再产生新的上升沿）
+		{
+    		Car_PID.Velocity_Integral = 0.0f;   
+    		return;                             
+		}
+
+		// 超声波测距模块测得的距离小于 10 cm/电池电压低于10V时，蜂鸣器报警，并且限制前进速度为 0,但是可以倒车。
+        if(distance < 20.0f || Battery_GetVoltage() < 10.0f) 
         {
             BUZZER_ON();
             if(Car_PID.target_speed > 0.0f)

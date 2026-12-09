@@ -17,16 +17,16 @@ typedef struct {
     uint32_t      press_time; // 记录刚按下那一瞬间的 HAL_GetTick() 时间
 } key_ctrl_t;
 
-/* 无const结构体里的 is_pressed 和 press_time 可以随时修改，const适合用于定义只读配置比如LED引脚 */
 static key_ctrl_t key_configs[KEY_ID_NUM] = {
     [KEY_ID_0] = {GPIOA, GPIO_PIN_0, 0, 0},
+    [KEY_ID_1] = {GPIOC, GPIO_PIN_13, 0, 0},
 };
 
 /*
   * @brief  扫描按键状态函数，核心一件事按下计时，松手结算。该函数需要被周期性调用
   * FreeRtos任务/定时器中断/主循环轮询（任务较少且资源充足）
   * @param  id 按键编号
-  * @retval 按键状态：KEY_NONE, KEY_SHORT, KEY_LONG
+  * @retval 按键状态：KEY_NONE, KEY_SHORT, KEY_LONG      KEY_Enable,KEY_Disable
   */
 key_state_t BSP_KEY_Scan(key_id_t id)
 {
@@ -59,4 +59,25 @@ key_state_t BSP_KEY_Scan(key_id_t id)
         }
     }
     return KEY_NONE; // 平时没按的时候，一直返回 KEY_NONE
+}
+
+/*
+  * @brief  电机使能按键状态检测函数
+  * @param  id 按键编号
+  * @retval 按键状态:KEY_Enable,KEY_Disable
+  */
+key_state_t BSP_KEY_Scan_Enable(key_id_t id)
+{
+    if (id >= KEY_ID_NUM) return KEY_NONE;
+
+    key_ctrl_t *cfg = &key_configs[id]; 
+    
+    if (HAL_GPIO_ReadPin(cfg->port, cfg->pin) == GPIO_PIN_RESET)
+    {
+        return KEY_Enable;
+    }
+    else
+    {
+        return KEY_Disable;
+    }
 }

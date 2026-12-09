@@ -63,6 +63,12 @@ void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(Buzzer_GPIO_Port, Buzzer_Pin, GPIO_PIN_RESET);
 
+  /*Configure GPIO pin : Enable_Pin */
+  GPIO_InitStruct.Pin = Enable_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(Enable_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pins : Trig_Pin LED1_Pin LED2_Pin */
   GPIO_InitStruct.Pin = Trig_Pin|LED1_Pin|LED2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;

@@ -34,6 +34,15 @@ void AT8236_Init(void)
     Motor_Brake();//进入刹车待命状态，1ms的IN1 和 IN2 同时为低电平会导致芯片进入休眠模式。响应慢！！！
 }
 
+
+void AT8236_DeInit(void)
+{
+    HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_1);
+    HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_2);
+    HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_3);
+    HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_4);
+}
+
 /**
  * @brief  AT8236限幅函数，限制PWM输出范围在[-PWM_MAX, PWM_MAX]
  * @param  无

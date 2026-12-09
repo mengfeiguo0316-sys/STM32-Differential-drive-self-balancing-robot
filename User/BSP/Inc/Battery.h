@@ -9,4 +9,5 @@ float   Battery_GetVoltage(void);
 float   Battery_GetTemp(void);
 uint8_t Battery_IsLow(void);
 
+extern  uint16_t s_adc_buf[2];
 #endif /* __BATTERY_H */

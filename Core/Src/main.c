@@ -110,10 +110,11 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    //app_task_test();
+    app_task_Switch_Mode();//模式切换任务
     app_task_PID_Tuner();//PID调参任务与蓝牙控制任务
     app_task_HC_SR04();//超声波测距任务
     app_task_Battery();//电池电压测量任务
-    app_task_Switch_Mode();//模式切换任务
     app_task_LED1_TOGGLE();//程序运行标志
   }
   /* USER CODE END 3 */

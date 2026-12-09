@@ -33,12 +33,12 @@ void Balance_PID_Init(void)
     Car_PID.Velocity_Ki       = 2.0f;
     Car_PID.Velocity_S_Kp = 0.023f;
     Car_PID.Velocity_S_Ki = 0.010f;
-    Car_PID.target_speed      = 3.0f;
+    Car_PID.target_speed      = 0.0f;
     Car_PID.Velocity_Integral = 0.0f;
 
     Car_PID.Turn_Kp           = 20.0f;
     Car_PID.Turn_Kd           = 12.0f;
-    Car_PID.Bluetooth_Control = 1;//蓝牙模式
+    Car_PID.Bluetooth_Control = 0;//蓝牙模式
     Car_PID.target_turn       = 0.0f;//转向油门
     Car_PID.target_yaw        = 0.0f;//定点旋转模式
 
