@@ -1,56 +1,46 @@
-# GenBotter电机教程配套资源
+# 两轮自平衡小车底盘子系统
 
-本仓库为 **电机开发教程视频** 提供配套学习资源，包括原理图、案例代码、课件及用户手册等，帮助学习者快速上手电机开发与应用。
+> STM32F103RCT6 裸机固件 · MPU6050 互补滤波 · JDY33 蓝牙 · C# 上位机位于 [`host` 分支](https://github.com/mengfeiguo0316-sys/STM32-Differential-drive-self-balancing-robot/tree/host)
 
-> B站：<https://space.bilibili.com/486637340>  
-> 淘宝：<https://genbotter.taobao.com>
+## 项目简介
 
----
+本项目是两轮自平衡小车的底盘子系统，面向小车姿态感知、平衡控制、电机驱动和无线控制接口开发。固件基于 STM32F103RCT6，使用 C 与 STM32 HAL 编写，以主循环和中断完成调度，属于裸机版本，不使用 FreeRTOS。
 
-## 🎬 视频教程
+当前姿态融合使用 MPU6050 六轴传感器和一阶互补滤波：陀螺仪提供短期角速度变化，加速度计提供长期姿态参考。项目同时包含底盘 PID 控制、左右轮编码器与电机驱动相关模块。
 
-B站完整视频教程请点击：  
-👉 [电机开发教程 - B站链接](https://www.bilibili.com/video/BV122JEzaE2n/)
+## 技术栈
 
----
+| 模块 | 当前方案 |
+| --- | --- |
+| MCU | STM32F103RCT6 |
+| 固件 | C、STM32 HAL、裸机主循环与中断 |
+| 姿态传感器 | MPU6050 |
+| 姿态融合 | 一阶互补滤波 |
+| 底盘控制 | PID 控制、左右轮编码器、电机驱动 |
+| 无线通信 | JDY33 蓝牙模块、UART |
+| 配套上位机 | C# Windows 桌面界面，见 [`host` 分支](https://github.com/mengfeiguo0316-sys/STM32-Differential-drive-self-balancing-robot/tree/host) |
 
-## 🛒 学习配套硬件购买
+## 当前实现
 
-> 教程所用的电机开发板、电机驱动板及配套电机等硬件资源，可在淘宝店铺购买：  
-👉 [GenBotter 淘宝店铺](https://genbotter.taobao.com)
+- **MPU6050 采集与姿态估算：** 读取加速度计和陀螺仪数据，完成陀螺仪零偏校准，并通过互补滤波计算姿态角。
+- **底盘闭环控制：** 结合姿态与左右轮编码器反馈运行 PID 控制，并输出电机控制量。
+- **蓝牙控制与调参接口：** 通过 UART 字节流接入 JDY33，支持小车无线控制及参数交互。
+- **裸机任务调度：** 周期性控制由中断驱动，通信、模式切换和底盘辅助功能由主循环处理。
+- **C# 上位机：** 控制与调试界面代码单独维护在 `host` 分支，与本分支的 STM32 固件分开。
 
----
+## 代码结构
 
-## 📂 资源清单
+| 路径 | 内容 |
+| --- | --- |
+| `Core/` | STM32 初始化、主程序和中断处理 |
+| `Drivers/` | STM32 HAL 与 CMSIS 驱动 |
+| `User/APP/` | 应用入口、模式切换和任务处理 |
+| `User/BSP/` | MPU6050、电机、编码器、串口等板级驱动 |
+| `User/Middleware/` | 互补滤波、PID、通信协议及辅助模块 |
 
-本仓库包含以下学习资料（**正在持续更新**）：
+## 分支说明
 
-| 目录  | 说明   |
-|------|-------|
-| `📐 1.原理图`   | 电机开发板与驱动板的完整电路原理图。|
-| `📽️ 2.PPT课件`  | 视频课程配套讲解PPT，便于教学和复习。|
-| `💻 3.案例代码` | 教程中涉及的案例的参考代码。|
-| `📖 4.用户手册` | 板载硬件的功能说明、使用方法及注意事项。|
-| `🏗️ 5.模板工程` | 可直接导入开发环境的工程模板，包含基础配置与常用外设初始化代码。|
-| `🐍 6.Python仿真` | 用 Python 一些仿真演示的小应用。 |
+- `dev_gmf`：STM32 小车底盘裸机固件。
+- [`host`](https://github.com/mengfeiguo0316-sys/STM32-Differential-drive-self-balancing-robot/tree/host)：配套 C# 上位机界面。
 
----
-
-## 🖼️ 学习配套硬件展示
-
-> 📌 以下为本教程涉及的主要硬件资源：
-
-| 硬件 | 图片 |
-|------|------|
-| 电机开发板 | ![电机开发板](readme_images/moto_dev_board.png) |
-| 有刷电机驱动板 | ![电机驱动板](readme_images/brush_motor_driver.png) |
-| 直流有刷电机 | ![无刷电机](readme_images/brush_dc_motor.png) |
-| SG90舵机 | ![舵机](readme_images/sg90_servo_motor.png)|
-| 闭环步进电机 | ![闭环步进电机](readme_images/stepper_motor_42c.png) |
-| 无刷电机驱动板| ![无刷电机驱动](readme_images/brushless_motor_driver.png)|
-
----
-
-## 💬 联系与交流
-
-如果在学习过程中有问题或建议，欢迎在 **Issue** 区提交，或通过淘宝店铺与我们联系。
+本仓库聚焦底盘子系统当前已实现的功能；项目介绍中的硬件和算法以代码及对应分支为准。
